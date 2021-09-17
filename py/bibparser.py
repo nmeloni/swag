@@ -6,7 +6,15 @@ fields = bibfields+halfields
 re_fieldname = '|'.join( '{}'.format(field) for field in fields )
 re_fielddata = r'(.*),'
 re_field  = r'\s*[^\S]+({})\s*=\s*{}'.format(re_fieldname,re_fielddata)
-
+doi_prefix = "https://dx.doi.org/"
+publication_type = {"article":"journal",
+                    "book": "publisher",
+                    "inproceedings":"booktitle",
+                    "inbook": "chapter",
+                    "conference":"booktitle",
+                    "phdthesis":"school",
+                    "techreport":"institution"
+}
 
 bibtypes = ["article", "book", "booklet", "conference", "inbook", "incollection", "inproceedings", "manual", "mastersthesis", "misc", "phdthesis", "proceedings", "techreport", "unpublished"]
 re_type = '|'.join( '{}'.format(typ) for typ in bibtypes)
