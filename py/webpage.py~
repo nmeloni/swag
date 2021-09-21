@@ -1,0 +1,38 @@
+class Page():
+    def __init__(self,site,meta):
+        self.site = site
+        self.meta = dict(meta)
+        self.template = meta['template'][0]
+        self.address = meta['path']
+        self.containers = []
+        self.html =""
+
+    def add_element(self, element):
+        if ('template' not in element):
+            element['template'] = ['default']
+        if (element['template'][0] not in self.site.template):
+            element['template'] = ['default']
+
+        if element['template'][0] == 'contact':
+            self.containers.append(Contact(self,element))
+        elif element['template'][0] == 'publicationlist':
+            self.containers.append(Publication(self,element))
+        else:
+            self.containers.append(Element(self,element))
+
+    def build(self):
+        self.containers = sorted(self.containers,key=lambda element: element.weight)
+        i=0
+        while i<len(self.containers):
+            html = ""
+            container = []
+            current_weight = self.containers[i].weight
+            while i<len(self.containers) and self.containers[i].weight==current_weight:
+                container.append(self.containers[i])
+                i+=1
+            container = sorted(container,key=lambda element: element.id)
+            
+            for element in container:
+                element.build()
+                html += element.html
+            self.html+= self.site.template['container'].substitute(html=html)

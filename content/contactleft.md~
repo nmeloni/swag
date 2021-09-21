@@ -1,0 +1,6 @@
+root: homepage
+id: contact_l
+template: third_box
+weight: 2
+
+# Contact

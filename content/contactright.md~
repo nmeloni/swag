@@ -1,0 +1,9 @@
+root: homepage
+id: contact_2
+template: rest_box
+weight: 2
+
+mail_outline: nicolas.meloni@uinv-tln.fr
+phone: +33(0)4 94 14 66 61
+place: Université de Toulon, Avenue de l'Université, BP20132 83957 LA GARDE CEDEX - FRANCE
+meeting_room: Bâtiment M - bureau 145
