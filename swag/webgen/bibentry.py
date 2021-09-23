@@ -1,0 +1,48 @@
+from bibparser import bibparser
+
+publication_type = {"article":"journal",
+                    "book": "publisher",
+                    "inproceedings":"booktitle",
+                    "inbook": "chapter",
+                    "conference":"booktitle",
+                    "phdthesis":"school",
+                    "techreport":"institution"
+}
+
+class BibEntry:
+    def __init__(self,site,data):
+        self.site = site
+        self.data = dict(data)
+        self.key = dict()
+        self.key['year'] = int(data['year'])
+        self.key['type'] = data['type']
+        self.template = None
+        for temp in self.site.template:
+            if 'bibentry' in temp:
+                self.bibentrytemplate = self.site.template[temp]
+            elif 'bibicon' in temp:
+                self.bibicontemplate = self.site.template[temp]
+            elif 'bibcell' in temp:
+                self.bibcelltemplate = self.site.template[temp]
+                
+    def build(self):
+        self.html = ''
+        if self.data["type"] in publication_type:
+            publication = self.data[publication_type[self.data["type"]]]
+        else:
+            publication = ""
+        publication += ", {}".format(self.data["year"])
+        entry = self.bibentrytemplate.substitute(author=self.data["author"],
+                                                         title=self.data["title"],
+                                                         publi=publication)
+        type_to_icon = self.site.style['type_to_icon']
+        icons = ""
+        if 'url' in self.data:
+            icons += self.bibicontemplate.substitute(href=self.data['url'],icon=type_to_icon['url'])
+        if 'pdf' in self.data:
+            icons += self.bibicontemplate.substitute(href=self.data['pdf'],icon=type_to_icon['pdf'])
+        if 'doi' in self.data:
+            icons += self.bibicontemplate.substitute(href=bibparser.doi_prefix+self.data['doi'],icon=type_to_icon['doi'])
+        if self.site.hal==True and ('url' in self.data):
+            icons += self.bibicontemplate.substitute(href=self.data['url']+'/bibtex',icon=type_to_icon['bib'])                   
+        self.html = self.bibcelltemplate.substitute(fielddata=entry, icons=icons)

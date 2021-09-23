@@ -1,7 +1,0 @@
-root:homepage
-id: publi
-template: publicationlist
-options: year type 3
-weight: 5
-
-# Publications

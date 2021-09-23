@@ -1,8 +1,0 @@
-root: software
-id: enseignement_1
-template: thirdbox
-weight: 2
-
-[TkTreillis](/software/tktreillis.html)
-
-[SWAG](/software/swag.html)
