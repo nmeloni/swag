@@ -2,23 +2,6 @@ HOME = {'href':'/','name':'Home','weight':0}
 DEFAULT = 'default'
 DEFAULT_PAGE = 'default_page'
 DEFAULT_CONTAINER = 'default_container'
-DEFAULT_CONFIG = {"tab":"tab",
-                  "title": "title",
-                  "subtitle": "subtitle",
-                  "contact":{"mail":"firstname.lastname@mymail.com",
-                             "phone":"+00 6 66 66 66 66",
-                             "address":"42 Evergreen Terrace, Springfield",
-                             "office": "Room 237"
-                             },
-                  "bibtex":"",
-                  "hal": True,
-                  "content": "content",
-                  "output": "output",
-                  "static": "static",
-                  "index":"index.md",
-                  "theme": "default",
-                  "theme_d":"theme"
- }
 DEFAULT_STYLE = {
     "titlestyle":"w3-center",
     "subtitlestyle":"w3-center",

@@ -19,7 +19,7 @@ all webpages.
  """
 
 class WebSite:
-    def __init__(self, config = constants.DEFAULT_CONFIG):
+    def __init__(self, config ):
         """Load up the style and templates for the website that should be
         commun to all pages
 
@@ -27,17 +27,16 @@ class WebSite:
         self.theme_d = constants.DEFAULT_THEME_D
         self.style = constants.DEFAULT_STYLE
 
-
-        self.content_d= config["content"] 
-        self.output_d = config["output"] 
-        self.theme = config["theme"] 
-        self.static_d = config["static"] 
-        self.tab = config["tab"] 
-        self.title = config["title"] 
-        self.subtitle = config["subtitle"] 
-        self.contact = config["contact"] 
-        self.bibtex = config["bibtex"] 
-        self.hal = config["hal"]
+        self.content_d= config["PATHS"]["content"] 
+        self.output_d = config["PATHS"]["output"] 
+        self.theme = config["PATHS"]["theme"] 
+        self.static_d = config["PATHS"]["static"] 
+        self.tab = config["GENERAL"]["tab"] 
+        self.title = config["GENERAL"]["title"] 
+        self.subtitle = config["GENERAL"]["subtitle"] 
+        self.contact = config["CONTACT"] 
+        self.bibtex = config["TEX"]["bibtex"] 
+        self.hal = bool(config["TEX"]["hal"])
         self.builddate = datetime.date.today().strftime("%B %d, %Y")
         self.md = markdown.Markdown(extensions = ['meta'])
 

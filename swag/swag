@@ -1,0 +1,97 @@
+#! /usr/bin/python
+# coding=utf8
+
+###############################################
+#  SWAG: Static Website for Academics Generator
+#
+#  Author: Nicolas Méloni
+#  Uptade: 21-09-2021
+#
+###############################################
+
+
+import getopt, sys, os, configparser
+from webgen import website
+
+myconfig = {"tab":"Nicolas Méloni homepage",
+            "title": "Nicolas Méloni",
+            "subtitle": "Maître de conférences en informatique, Université de Toulon",
+            "contact": {"mail":"nicolas.meloni@uinv-tln.fr",
+                        "phone":"+33(0)4 94 14 66 61",
+                        "address":"Université de Toulon, Avenue de l'Université, BP20132 83957 LA GARDE CEDEX - FRANCE",
+                        "office": "Bâtiment M - bureau 145"
+                        },
+            "bibtex": "content/static/publi/nmeloni.bib",
+            "hal":True,
+            "content": "content",
+            "output": "output",
+            "static": "content/static",
+            "theme": "theme/teal",
+}
+
+def usage():
+    print("""
+
+    """)
+
+def init():
+    if 'config.ini' not in os.listdir():
+        with open('config.ini','w') as f:
+            f.write("""[GENERAL]
+tab: homepage
+title: homepage title
+subtitle: homepage subtitle
+[CONTACT]
+mail: my.email@address.foo
+phone: 12 34 56 78
+address: my address
+office: office number
+[PATHS]
+content: content
+output: output
+static: content/static
+theme: default
+[TEX]
+bibtex: path_to_my_bibtex
+hal: False
+""")
+
+def build():
+    config = configparser.ConfigParser()
+    if 'config.ini' not in os.listdir():
+        print("[build err] 'config.ini' could not be found\nrun\tswag --init")
+        sys.exit(2)
+    try:
+        config.read("config.ini")
+    except configparser.Error as err:
+        print(err)
+        sys.exit(2)
+
+    www = website.WebSite(config)
+    www.build()
+    
+def main():
+    try:
+        opts, args = getopt.getopt(sys.argv[1:], "hib", ["help", "init","build"])
+    except getopt.GetoptError as err:
+        # print help information and exit:
+        print(err)  # will print something like "option -a not recognized"
+        usage()
+        sys.exit(2)
+    for o, a in opts:
+        if o in ("-i", "--init"):
+            init()
+        elif o in ("-h", "--help"):
+            usage()
+            sys.exit()
+        elif o in ("-b", "--build"):
+            build()
+        else:
+            assert False, "unhandled option"
+    # ...
+
+if __name__ == "__main__":
+    main()
+        
+
+    
