@@ -71,7 +71,7 @@ class Publication(Element):
                 
     def build(self):
         self.html = self.md_html
-        publi = self.page.site.publications
+        publi = self.site.publications
         if len(self.key)==2:
             if self.key[0] == 'year':
                 publi = sorted(publi, key = lambda entry: (-entry.key[self.key[0]],

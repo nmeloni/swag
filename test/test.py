@@ -10,7 +10,6 @@ test_config = {
                "office": "Batiment M - 145"
     },
     "bibtex":"/home/meloni/Dropbox/www/content/static/publi/nmeloni.bib",
-    "hal": True,
     "content": "content",
     "output": "output",
     "static": "/home/meloni/Web/content/static/",

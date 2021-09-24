@@ -127,10 +127,7 @@ class WebSite:
     def load_theme(self,theme_name):
         """Loads style and compile all theme templates into Template objects
         """
-        path_to_theme = os.path.join(self.theme_d,theme_name)
-        path_to_templates = os.path.join(path_to_theme,'templates')
-        self.load_templates(path_to_templates)
-        
+        path_to_theme = os.path.join(self.theme_d,theme_name)        
         for d in os.listdir(path_to_theme):
             path_to_d = os.path.join(path_to_theme,d)
             if d=='css' and os.path.isdir(path_to_d):
@@ -149,6 +146,8 @@ class WebSite:
                         path_to_dest = os.path.join(self.output_d,os.path.join('js',f))
                         shutil.copyfile(path_to_file, path_to_dest)
                         self.js.append(os.path.join('/js',f))
+            elif d=='templates'and os.path.isdir(path_to_d):
+                self.load_templates(path_to_d)
 
     def build_links(self):
         html = ''
@@ -159,12 +158,11 @@ class WebSite:
         
     def configure_header(self):
         self.header = self.template["header"].substitute(title = self.title,
-                                                         titlestyle = self.style["titlestyle"],
-                                                         subtitle = self.subtitle,
-                                                         subtitlestyle = self.style["subtitlestyle"])
+                                                         subtitle = self.subtitle)
+
 
     def configure_footer(self):
-        self.footer = self.template["footer"].substitute(footerstyle = self.style["footerstyle"])
+        self.footer = self.template["footer"].substitute(html="")
 
     
     def configure_navbar(self):
@@ -189,8 +187,8 @@ class WebSite:
         for item in (sorted(itemlist,key=lambda item:item["weight"])):
             navbaritems += self.template["navlink"].substitute(href=item['href'],
                                                                   html=item['name'])
-        self.navbar = self.template["navbar"].substitute(html=navbaritems,
-                                                         navbarstyle=self.style['navbarstyle'])
+        self.navbar = self.template["navbar"].substitute(html=navbaritems)
+                                                         
 
 
     def configure_elements(self):

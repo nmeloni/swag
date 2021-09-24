@@ -32,17 +32,26 @@ class BibEntry:
         else:
             publication = ""
         publication += ", {}".format(self.data["year"])
-        entry = self.bibentrytemplate.substitute(author=self.data["author"],
-                                                         title=self.data["title"],
-                                                         publi=publication)
+        entry = self.bibentrytemplate.substitute(publitype=self.data['type'],
+                                                 author=self.data["author"],
+                                                 title=self.data["title"],
+                                                 publi=publication)
         type_to_icon = self.site.style['type_to_icon']
         icons = ""
         if 'url' in self.data:
-            icons += self.bibicontemplate.substitute(href=self.data['url'],icon=type_to_icon['url'])
+            icons += self.bibicontemplate.substitute(href=self.data['url'],
+                                                     icon=type_to_icon['url'],
+                                                     icontype='url')
         if 'pdf' in self.data:
-            icons += self.bibicontemplate.substitute(href=self.data['pdf'],icon=type_to_icon['pdf'])
+            icons += self.bibicontemplate.substitute(href=self.data['pdf'],
+                                                     icon=type_to_icon['pdf'],
+                                                     icontype='pdf')
         if 'doi' in self.data:
-            icons += self.bibicontemplate.substitute(href=bibparser.doi_prefix+self.data['doi'],icon=type_to_icon['doi'])
+            icons += self.bibicontemplate.substitute(href=bibparser.doi_prefix+self.data['doi'],
+                                                     icon=type_to_icon['doi'],
+                                                     icontype='doi')
         if self.site.hal==True and ('url' in self.data):
-            icons += self.bibicontemplate.substitute(href=self.data['url']+'/bibtex',icon=type_to_icon['bib'])                   
+            icons += self.bibicontemplate.substitute(href=self.data['url']+'/bibtex',
+                                                     icon=type_to_icon['bib'],
+                                                     icontype='bib')                   
         self.html = self.bibcelltemplate.substitute(fielddata=entry, icons=icons)

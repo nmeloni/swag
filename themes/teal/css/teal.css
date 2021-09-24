@@ -1,27 +1,60 @@
+:root{
+    --titlecolor:#009688;
+    --subtitlecolor:#96b1ac;
+    --teal: #009688;
+    --dark: #344b47;
+    --darkgreen: #134334;
+    --lightgreen: #74B19E;
+    --light:#96b1ac;
+    --blue:#5987c5;
+    --pink: #ae71a5;
+    --violet: #8d6d88;
+    --lavander: #a3abbd;
+    --yellow: #F1D48A;
+    --purple: #3d0096;
+    --green:#599600;
+}
+
+
 h1, h2, h3, h4, h5, h6  {
     font-family: "Allerta Stencil", sans-serif ;
-    color: #009688;
+    color: var(--teal);
 }
+
+
 body {
     font-family: Verdana;
+    color: var(--dark);
 }
+
 body a {
-    color: #006966;
+    color: var(--teal);
     font-weight : bold;
+}
+
+footer {
+    background-color: var(--teal);
+    color: #FFFFFF;
 }
 
 footer a {
     color: #FFFFFF;
 }
 
+
 body i {
-    color: #009688;
+    color: var(--teal);
+}
+
+li a {
+    text-decoration: none;
+    color: var(--blue);
 }
 
 hr {
     height:1px;
-    color:lightgray;
-    background-color:lightgray;
+    color:var(--light);
+    background-color:var(--light);
 }
 
 .w3-allerta {
@@ -40,10 +73,34 @@ hr {
 }
 
 .bibitem .bibtitle{
-    color: #009688;
+    color: var(--lavander);
     display: block;
     font-weight : bold;
     font-style : italic;
+}
+
+.inproceedings .bibtitle{
+    color: var(--violet);
+}
+
+.article .bibtitle{
+    color: var(--blue);
+}
+
+.url {
+    color: var(--violet)
+}
+
+.pdf {
+    color: var(--blue)
+}
+
+.bib {
+    color: var(--lightgreen)
+}
+
+.doi {
+    color: var(--yellow);
 }
 
 .cours .annee{
@@ -53,7 +110,7 @@ hr {
 }
 
 .cours .intitule {
-    color: #009688;
+    color: var(--teal);
     display: block;
     font-weight : bold;
     font-family: Verdana;
