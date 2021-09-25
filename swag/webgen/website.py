@@ -24,13 +24,16 @@ class WebSite:
         commun to all pages
 
         """
-        self.theme_d = constants.DEFAULT_THEME_D
+        
         self.style = constants.DEFAULT_STYLE
 
         self.content_d= config["PATHS"]["content"] 
-        self.output_d = config["PATHS"]["output"] 
-        self.theme = config["PATHS"]["theme"] 
-        self.static_d = config["PATHS"]["static"] 
+        self.output_d = config["PATHS"]["output"]
+        self.theme_d = config["PATHS"]["theme_d"]
+        self.theme = config["PATHS"]["theme"]
+        self.pygments_css_d = config["PATHS"]["pygments_css_d"]
+        self.pygments_theme = config["PATHS"]["pygments_theme"]
+        self.static_d = config["PATHS"]["static"]
         self.tab = config["GENERAL"]["tab"] 
         self.title = config["GENERAL"]["title"] 
         self.subtitle = config["GENERAL"]["subtitle"] 
@@ -38,7 +41,8 @@ class WebSite:
         self.bibtex = config["TEX"]["bibtex"] 
         self.hal = bool(config["TEX"]["hal"])
         self.builddate = datetime.date.today().strftime("%B %d, %Y")
-        self.md = markdown.Markdown(extensions = ['meta'])
+        
+        self.md = markdown.Markdown(extensions = ['meta','codehilite'])
 
         self.pages = dict()
         self.publications = []
@@ -65,6 +69,7 @@ class WebSite:
         ### create template for html elements
         self.load_theme(constants.DEFAULT)
         self.load_theme(self.theme)
+        self.load_pygment_theme(self.pygments_theme)
         self.build_links()
         ### congiure the publication entries
         self.configure_publications()
@@ -148,6 +153,18 @@ class WebSite:
                         self.js.append(os.path.join('/js',f))
             elif d=='templates'and os.path.isdir(path_to_d):
                 self.load_templates(path_to_d)
+
+    def load_pygment_theme(self,theme_name):
+        """Adds the corresponding Pytgments theme .css file to the /css final
+        directory
+
+        """
+        for f in os.listdir(self.pygments_css_d):
+            if f == theme_name+".css":
+                path_to_css = os.path.join(self.pygments_css_d,f)
+                path_to_dest = os.path.join(self.output_d,os.path.join('css',f))
+                shutil.copyfile(path_to_css, path_to_dest)
+                self.css.append(os.path.join('/css',f))
 
     def build_links(self):
         html = ''

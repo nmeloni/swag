@@ -10,4 +10,4 @@ DEFAULT_STYLE = { "link":"""<link rel="stylesheet" href="https://fonts.googleapi
                     "bib": "format_quote"
     }
 }
-DEFAULT_THEME_D = "/home/meloni/Git/swag/themes/"
+
