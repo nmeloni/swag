@@ -96,7 +96,8 @@ class WebSite:
         ### create  css, js and static directories and copy static data
         os.mkdir(os.path.join(self.output_d,'css'))
         os.mkdir(os.path.join(self.output_d,'js'))
-        shutil.copytree(self.static_d,os.path.join(self.output_d,'static'))
+        if os.path.isdir(self.static_d):
+            shutil.copytree(self.static_d,os.path.join(self.output_d,'static'))
         ### create for directory in output for every directory in content
         ### containing a '.md' file with the 'index' metadata
         for root, subdir, files in os.walk(self.content_d, topdown=True):
@@ -111,12 +112,12 @@ class WebSite:
                        os.mkdir(root.replace(self.content_d, self.output_d))
                        break
 
-    def load_templates(self, path_to_templates):
+    def load_templates(self, path_to_templates,theme_name):
         """Loads all templates from given directory in the self.template
         dictionnary
         
         Each template should be name `template_name.html`
-        `template_name` will be used as key 
+        `theme_name/template_name` will be used as key 
 
         """
         for f in os.listdir(path_to_templates):
@@ -126,7 +127,7 @@ class WebSite:
                     if special in key:
                         key = special
                 template = open(os.path.join(path_to_templates,f)).read()
-                self.template[key] = Template(template)
+                self.template[os.path.join(theme_name,key)] = Template(template)
         
         
     def load_theme(self,theme_name):
@@ -152,7 +153,7 @@ class WebSite:
                         shutil.copyfile(path_to_file, path_to_dest)
                         self.js.append(os.path.join('/js',f))
             elif d=='templates'and os.path.isdir(path_to_d):
-                self.load_templates(path_to_d)
+                self.load_templates(path_to_d,theme_name)
 
     def load_pygment_theme(self,theme_name):
         """Adds the corresponding Pytgments theme .css file to the /css final
@@ -174,12 +175,23 @@ class WebSite:
                
         
     def configure_header(self):
-        self.header = self.template["header"].substitute(title = self.title,
-                                                         subtitle = self.subtitle)
+        header = os.path.join(self.theme,constants.HEADER)
+        # check in current theme has a header file if not use DEFAULT theme
+        if header not in self.template:
+            header = os.path.join(constants.DEFAULT,constants.HEADER)
+
+        self.header = self.template[header].substitute(title = self.title,
+                                                       subtitle = self.subtitle)
+        
+            
 
 
     def configure_footer(self):
-        self.footer = self.template["footer"].substitute(html="")
+        footer = os.path.join(self.theme,constants.FOOTER)
+        # check in current theme has a footer file if not use DEFAULT theme
+        if footer not in self.template:
+            footer = os.path.join(constants.DEFAULT,constants.FOOTER)
+        self.footer = self.template[footer].substitute(html="")
 
     
     def configure_navbar(self):
@@ -201,10 +213,19 @@ class WebSite:
                             itemlist[-1]['weight'] = -1
                         
         navbaritems = ""
+        navlink = os.path.join(self.theme,constants.NAVLINK)
+        # check in current theme has a navlink file if not use DEFAULT theme
+        if navlink not in self.template:
+            navlink = os.path.join(constants.DEFAULT,constants.NAVLINK)
         for item in (sorted(itemlist,key=lambda item:item["weight"])):
-            navbaritems += self.template["navlink"].substitute(href=item['href'],
-                                                                  html=item['name'])
-        self.navbar = self.template["navbar"].substitute(html=navbaritems)
+            navbaritems += self.template[navlink].substitute(href=item['href'],
+                                                             html=item['name'])
+
+        navbar = os.path.join(self.theme,constants.NAVBAR)
+        # check in current theme has a navbar file if not use DEFAULT theme
+        if navbar not in self.template:
+            navbar = os.path.join(constants.DEFAULT,constants.NAVBAR)
+        self.navbar = self.template[navbar].substitute(html=navbaritems)
                                                          
 
 
@@ -254,6 +275,7 @@ class WebSite:
                 bibtex = f.read()
         except OSError:
             print("could not open file '{}'".format(self.bibtex))
+            return
             
         bibpy = bibparser.bibtex_to_python(bibtex)                        
         for entry in bibpy:
