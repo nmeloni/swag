@@ -13,12 +13,13 @@ class Element:
         self.md_html = data['html']
         self.main = True if 'main' in data else False
         self.id = data['id'][0]
-        self.template = data['template'][0]
+        self.template = data['template']
         self.weight = int(data['weight'][0]) if 'weight' in data else 0
         self.root = data['root'] if 'root' in data else ""
-
+        
     def build(self):
-        self.html = self.site.template[self.template].substitute(html=self.md_html)
+        self.html = self.site.template[self.template].substitute(id=self.id,
+                                                                 html=self.md_html)
 
         
 class Contact(Element):
@@ -32,11 +33,12 @@ class Contact(Element):
         
     def build(self):
         contact = self.site.contact
-        self.html = self.site.template[self.template].substitute(html=self.md_html,
-                                                                      mail=contact['mail'],
-                                                                      phone=contact['phone'],
-                                                                      address=contact['address'],
-                                                                      office=contact['office'])
+        self.html = self.site.template[self.template].substitute(id=self.id,
+                                                                 html=self.md_html,
+                                                                 mail=contact['mail'],
+                                                                 phone=contact['phone'],
+                                                                 address=contact['address'],
+                                                                 office=contact['office'])
         
 class Publication(Element):
     """List of publication
@@ -81,10 +83,14 @@ class Publication(Element):
                                                            -entry.key[self.key[1]]))
         elif len(self.key)==1 and self.key[0]=='year':
                 publi = sorted(publi, key = lambda entry: -entry.key[self.key[0]])
-                
+
+        html =''
         for entry in publi:
             entry.build()
-            self.html += entry.html
+            html += entry.html
+
+        self.html = self.site.template[self.template].substitute(id=self.id,
+                                                                 html = html)
 
 class RecentPublication(Publication):
     """Publication list of recent publication
@@ -107,5 +113,6 @@ class RecentPublication(Publication):
         for entry in publi[:self.number]:
             entry.build()
             html += entry.html
-        self.html = self.publitemplate.substitute(title=self.md_html,
+        self.html = self.publitemplate.substitute(id=self.id,
+                                                  title=self.md_html,
                                                   html = html)

@@ -256,6 +256,8 @@ class WebSite:
                     pages.append(dict(el))
                 else:
                     elements.append(dict(el))
+                if 'id' not in el:
+                    el['id'] = path_to_file
             for page in pages:
                 self.pages[page['id'][0]] = webpage.Page(self,page)
             for el in elements:

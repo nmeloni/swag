@@ -11,40 +11,44 @@
 body {
     font-family: "Times New Roman";
     font-size: 18px;
-}
-
-.tln-green {
-    background-color: var(--green);
-}
-
-.tln-red {
-    background-color: var(--red);
-}
-
-.tln-blue {
-    background-color: var(--blue);
-}
-
-.tln-text-blue {
-    color: var(--blue);
-}
-
-.tln-text-white {
-    color: var(--white);
+    color: inherit;
 }
 
 h1,h2,h3,h4,h5 {
     font-family: "Allerta Stencil", sans-serif ;
+    color:inherit;
 }
 
+.tln-green {
+    background-color: var(--green)!important;
+}
+
+.tln-red {
+    background-color: var(--red)!important;
+}
+
+.tln-blue {
+    background-color: var(--blue)!important;
+}
+
+.tln-text-blue {
+    color: var(--blue)!important;
+}
+
+.tln-text-white {
+    color: var(--white)!important;
+}
+
+
+
 .tln-title  {
-      font-family: "Allerta Stencil", sans-serif ;
-      color: var(--white);
-      background-color: var(--blue);
-      padding:16px;
-      font-size: 56px;
-      font-weight: bold;
-  }
+    font-family: "Allerta Stencil", sans-serif ;
+    color: var(--white);
+    background-color: var(--blue);
+    padding:16px;
+    font-size: 56px;
+    font-weight: bold;
+}
 
 .tln-subtitle {
     color: var(--white); 
@@ -57,56 +61,47 @@ h1,h2,h3,h4,h5 {
     font-size: 16px;
 }
 
-
-
 /* Create a Parallax Effect */
 .tln-titleimg {
-  background-attachment: fixed;
-  background-position: 0px -650px;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-image: url('/static/img/toulon.jpg');
-  height: 500px;
+    background-attachment: fixed;
+    background-position: 0px -650px;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-image: url('/static/img/toulon.jpg');
+    height: 500px;
 }
 
+.tln-quarterimg a {
+    display: inline-block;     
+    position: relative;    
+    z-index: 1;     
+    padding: 12px;
+    margin: -8px; 
+}
 /* First image (Logo. Full height) */
-.img_compilmini {
-  background-image: url('/img/compil_mini.jpg');
-  height: 500px;
-}
 
-.img_cryptomini {
-  background-image: url('/img/crypto_mini.jpg');
-  height: 500px;
-}
-
-.img_algomini {
-  background-image: url('/img/algo_mini.jpg');
-  height: 500px;
-  background-position: -300px 00px;
-}
 
 .img_contact {
-  background-image: url('/img/contact.jpg');
-  height: 300px;
-  width: 300px;
-  background-position: -50px 0px;
-  border-radius:50%;
+    background-image: url('/static/img/contact.jpg');
+    height: 300px;
+    width: 300px;
+    background-position: -50px 0px;
+    border-radius:50%;
 }
 
-
-
 .aboutme {
-   height: 300px;
+    height: 316px;
+    background-color: var(--blue);
+    color: var(--white);
 }
 
 .bibitem .pub {
-    font-family: Verdana;
+    
     display: block;
-    font-size: 13px;}
+    font-size: 14px;}
 
 .bibitem .bibauth{
-    font-family: Verdana;
+    
     display: block;
     font-size: 16px;
 }
@@ -122,3 +117,20 @@ h1,h2,h3,h4,h5 {
     border-radius:50%;
     height: 300px;
 }
+
+#ens1_algo_item {
+    background-image: url('/static/img/algo_mini.jpg');
+    height: 500px;
+    background-position: -300px 00px;
+}
+
+#ens2_compil_item {
+    background-image: url('/static/img/compil_mini.jpg');
+    height: 500px;
+}
+
+#ens3_crypto_item {
+    background-image: url('/static/img/crypto_mini.jpg');
+    height: 500px;
+}
+

@@ -6,7 +6,7 @@ class Page:
     def __init__(self,site,meta):
         self.site = site
         self.meta = dict(meta)
-
+        self.id = meta['id'][0]
 
         if ('template' not in meta):
             temp_name = os.path.join(constants.DEFAULT,constants.PAGE)
@@ -26,15 +26,20 @@ class Page:
 
     def add_element(self, el):
         if ('template' not in el):
-            el['template'] = [os.path.join(constants.DEFAULT,constants.CONTAINER)]
-        if (el['template'][0] not in self.site.template):
-            el['template'] = [os.path.join(constants.DEFAULT,constants.CONTAINER)]
+            temp = os.path.join(constants.DEFAULT,constants.CONTAINER)
+        else:
+            temp = os.path.join(self.site.theme, el['template'][0])
+            if (temp not in self.site.template):
+                temp = temp = os.path.join(constants.DEFAULT, el['template'][0])
+                if (temp not in self.site.template):
+                    temp = os.path.join(constants.DEFAULT,constants.CONTAINER)
 
-        if 'contact' in el['template'][0]:
+        el['template']=temp
+        if 'contact' in temp:
             self.containers.append(element.Contact(self.site,el))
-        elif 'publicationlist' in el['template'][0]:
+        elif 'publicationlist' in temp:
             self.containers.append(element.Publication(self.site,el))
-        elif 'recentpublication' in el['template'][0]:
+        elif 'recentpublication' in temp:
             self.containers.append(element.RecentPublication(self.site,el))
         else:
             self.containers.append(element.Element(self.site,el))
@@ -42,7 +47,8 @@ class Page:
     def build(self):
         self.containers = sorted(self.containers,key=lambda el: el.weight)
         i=0
-        page_content = self.site.template[os.path.join(constants.DEFAULT,constants.CONTAINER)].substitute(html=self.md_html)
+        page_content = self.site.template[os.path.join(constants.DEFAULT,constants.CONTAINER)].substitute(id=self.id, html=self.md_html)
+        container_num = 0
         while i<len(self.containers):
             html = ""
             container = []
@@ -57,7 +63,8 @@ class Page:
             for el in container:
                 el.build()
                 html += el.html
-            page_content+= self.site.template[os.path.join(constants.DEFAULT,constants.CONTAINER)].substitute(html=html)
+            page_content+= self.site.template[os.path.join(constants.DEFAULT,constants.CONTAINER)].substitute(id=self.id+str(container_num),html=html)
+            container_num +=1
         # build page using the website structure
         self.html =  self.template.substitute(link=self.site.link,
                                               tab=self.site.tab,
