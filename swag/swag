@@ -13,10 +13,19 @@
 import getopt, sys, os, configparser
 from webgen import website
 
-def usage():
-    print("""
+lipsum="""
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
 
-    """)
+- lipsum 1
+- lipsum 2
+- lipsum 3"""
+
+def usage():
+    print("""usage: swag [option] ... [-h | -i | -b | -q ] ...
+-h|--help       : print help
+-i|--init       : create `config.ini` file
+-b|--build      : build website in `output` directory
+-q|--quick-start: create a basic website structure in `content` directory""")
 
 def init():
     path_to_swag = os.path.realpath(__file__)
@@ -43,12 +52,47 @@ theme_d: {}
 theme: default
 pygments_css_d: {}
 pygments_theme: default
+mycss: content/css
+myjs: content/js
 [TEX]
 bibtex: path_to_my_bibtex
 hal: False
 """.format(theme_d, pygments_d)
             )
 
+def quickstart():
+    init()
+    listdir = os.listdir()
+    content = 'content'
+    if content not in listdir:
+        os.mkdir(content)
+    if os.listdir(content):
+        print("[warning] `content` already initialized, quick start only available in empty directory")
+        exit(2)
+    qs_dir = {'static':os.path.join(content,'static'),
+              'css':os.path.join(content,'css'),
+              'research':os.path.join(content,'research'),
+              'teaching':os.path.join(content,'teaching'),
+              'other':os.path.join(content,'other')
+    }
+    qs_file = {'index': {'path': os.path.join(content,'index.md'),
+                         'text': "main:\ntemplate:page\nid:homepage\n\n# About me\n{}".format(lipsum)},
+               'css': {'path':os.path.join(qs_dir['css'], 'mycss.css'),
+                       'text':"#homepage h1 {color:blue;}"},
+               'research': {'path':os.path.join(qs_dir['research'], 'research.md'),
+                            'text':"main:\ntemplate:page\nid:research\nnavbarname:Research\nweight:1\n\n# My research\n{}".format(lipsum)},
+               'teaching': {'path':os.path.join(qs_dir['teaching'], 'teaching.md'),
+                            'text':"main:\ntemplate:page\nid:teaching\nnavbarname:Teaching\nweight:2\n\n# My teaching\n{}".format(lipsum)},
+               'other': {'path':os.path.join(qs_dir['other'], 'other.md'),
+                         'text':"main:\ntemplate:page\nid:other\nnavbarname:Other\nweight:3\n\n# Other stuff\n{}".format(lipsum)}
+    }
+    for d in qs_dir:
+        os.mkdir(qs_dir[d])
+    for f in qs_file:
+        fp = open(qs_file[f]['path'],'w')
+        fp.write(qs_file[f]['text'])
+        
+        
 def build():
     config = configparser.ConfigParser()
     if 'config.ini' not in os.listdir():
@@ -65,7 +109,7 @@ def build():
     
 def main():
     try:
-        opts, args = getopt.getopt(sys.argv[1:], "hib", ["help", "init","build"])
+        opts, args = getopt.getopt(sys.argv[1:], "hibq", ["help", "init","build","quick-start"])
     except getopt.GetoptError as err:
         # print help information and exit:
         print(err)  # will print something like "option -a not recognized"
@@ -79,6 +123,8 @@ def main():
             sys.exit()
         elif o in ("-b", "--build"):
             build()
+        elif o in ("-q", "--quick-start"):
+            quickstart()
         else:
             assert False, "unhandled option"
     # ...

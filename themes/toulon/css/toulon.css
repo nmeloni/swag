@@ -39,7 +39,15 @@ h1,h2,h3,h4,h5 {
     color: var(--white)!important;
 }
 
+.tln-hover-blue:hover{
+    color: var(--white)!important;
+    background:var(--blue)!important;
+}
 
+.tln-hover-white:hover{
+    color: var(--blue)!important;
+    background:var(--white)!important;
+}
 
 .tln-title  {
     font-family: "Allerta Stencil", sans-serif ;
@@ -64,10 +72,10 @@ h1,h2,h3,h4,h5 {
 /* Create a Parallax Effect */
 .tln-titleimg {
     background-attachment: fixed;
-    background-position: 0px -650px;
+    background-position: 0px -430px;
     background-repeat: no-repeat;
     background-size: cover;
-    background-image: url('/static/img/toulon.jpg');
+    background-image: url('/static/img/toulon_title.jpg');
     height: 500px;
 }
 
@@ -95,13 +103,29 @@ h1,h2,h3,h4,h5 {
     color: var(--white);
 }
 
+.bibcell {
+    color: var(--white);!important;
+    background:var(--blue)!important;
+}
+
+.article-cell {
+    background:var(--blue)!important;
+}
+
+.inproceedings-cell{
+    background:var(--green)!important;
+}
+
+.phdthesis-cell{
+    background:var(--red)!important;
+}
+
 .bibitem .pub {
-    
     display: block;
-    font-size: 14px;}
+    font-size: 14px;
+}
 
 .bibitem .bibauth{
-    
     display: block;
     font-size: 16px;
 }
@@ -113,24 +137,4 @@ h1,h2,h3,h4,h5 {
     font-style : italic;
 }
 
-#profile_img {
-    border-radius:50%;
-    height: 300px;
-}
-
-#ens1_algo_item {
-    background-image: url('/static/img/algo_mini.jpg');
-    height: 500px;
-    background-position: -300px 00px;
-}
-
-#ens2_compil_item {
-    background-image: url('/static/img/compil_mini.jpg');
-    height: 500px;
-}
-
-#ens3_crypto_item {
-    background-image: url('/static/img/crypto_mini.jpg');
-    height: 500px;
-}
 

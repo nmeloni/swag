@@ -34,6 +34,8 @@ class WebSite:
         self.pygments_css_d = config["PATHS"]["pygments_css_d"]
         self.pygments_theme = config["PATHS"]["pygments_theme"]
         self.static_d = config["PATHS"]["static"]
+        self.mycss_d = config["PATHS"]["mycss"]
+        self.myjs_d = config["PATHS"]["myjs"]
         self.tab = config["GENERAL"]["tab"] 
         self.title = config["GENERAL"]["title"] 
         self.subtitle = config["GENERAL"]["subtitle"] 
@@ -67,8 +69,8 @@ class WebSite:
         ### create the output directories
         self.configure_output()
         ### create template for html elements
-        self.load_theme(constants.DEFAULT)
         self.load_theme(self.theme)
+        self.load_theme(constants.DEFAULT)
         self.load_pygment_theme(self.pygments_theme)
         self.build_links()
         ### congiure the publication entries
@@ -93,11 +95,32 @@ class WebSite:
         else:
             shutil.rmtree(self.output_d)
             os.mkdir(self.output_d)
-        ### create  css, js and static directories and copy static data
-        os.mkdir(os.path.join(self.output_d,'css'))
-        os.mkdir(os.path.join(self.output_d,'js'))
+        ### create  css, js and static directories and copy existing data
+        css_d = os.path.join(self.output_d,'css')
+        os.mkdir(css_d)
+        if os.path.isdir(self.mycss_d):
+            for f in os.listdir(self.mycss_d):
+                if f.endswith('.css'):
+                    path_to_file = os.path.join(self.mycss_d,f)
+                    path_to_dest = os.path.join(css_d,f)
+                    shutil.copyfile(path_to_file, path_to_dest)
+                    self.css.append(os.path.join('/css',f))
+            
+        
+        js_d = os.path.join(self.output_d,'js')
+        os.mkdir(js_d)
+        if os.path.isdir(self.myjs_d):
+            for f in os.listdir(self.myjs_d):
+                if f.endswith('.js'):
+                    path_to_file = os.path.join(self.myjs_d,f)
+                    path_to_dest = os.path.join(js_d,f)
+                    shutil.copyfile(path_to_file, path_to_dest)
+                    self.css.append(os.path.join('/js',f))
+                
+        static_d = os.path.join(self.output_d,'static')
         if os.path.isdir(self.static_d):
-            shutil.copytree(self.static_d,os.path.join(self.output_d,'static'))
+            shutil.copytree(self.static_d, static_d)
+            
         ### create for directory in output for every directory in content
         ### containing a '.md' file with the 'index' metadata
         for root, subdir, files in os.walk(self.content_d, topdown=True):
@@ -168,8 +191,9 @@ class WebSite:
                 self.css.append(os.path.join('/css',f))
 
     def build_links(self):
+        # lists are reversed so personnal css/js files are loaded last
         html = ''
-        for link in self.js+self.css:
+        for link in self.js[::-1]+self.css[::-1]:
             html += """<link rel="stylesheet" href="{}">\n""".format(link)
         self.link= html+self.style["link"]
                
@@ -252,19 +276,35 @@ class WebSite:
                 el = dict(self.md.Meta)
                 el['html'] = html
                 el['path'] = path_to_file
+                if 'id' not in el:
+                    el['id'] = [path_to_file]
+
                 if 'main' in el:
                     pages.append(dict(el))
                 else:
-                    elements.append(dict(el))
-                if 'id' not in el:
-                    el['id'] = path_to_file
+                    if 'root' not in el:
+                        print("[Warning] could not find root metadata for element '{}'".format(el['path']))
+                    else:
+                        elements.append(dict(el))
+
+            # add every pages to the self.pages dictionnary
             for page in pages:
                 self.pages[page['id'][0]] = webpage.Page(self,page)
+
+            # link every elements to the pages it belongs to
+            # one element can belong to several pages
             for el in elements:
-                if el['root'][0] not in self.pages:
-                    print("could not find id file '{}' for file '{}'".format(el['root'][0],el['path']))
-                else:
-                    self.pages[el['root'][0]].add_element(el)
+                roots = el['root'][0].split()
+                # if element `el` has no roots simply skip
+                if not roots:
+                    print("[Warning] element '{}' has no root file".format(el['path']))
+                    continue
+                
+                for r in roots:
+                    if r not in self.pages or r=='':
+                        print("[Warning] could not find root file '{}' for element '{}'".format(r,el['path']))
+                    else:
+                        self.pages[r].add_element(dict(el))
        
     def configure_publications(self):
         """ Configure the publication entries and sort then by year

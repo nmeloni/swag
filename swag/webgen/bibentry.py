@@ -1,4 +1,8 @@
+import os
+
+from webgen import constants
 from bibparser import bibparser
+
 
 publication_type = {"article":"journal",
                     "book": "publisher",
@@ -17,12 +21,17 @@ class BibEntry:
         self.key['year'] = int(data['year'])
         self.key['type'] = data['type']
         self.template = None
+
+        self.bibentrytemplate=self.site.template[os.path.join(constants.DEFAULT,constants.BIBENTRY)]
+        self.bibicontemplate=self.site.template[os.path.join(constants.DEFAULT,constants.BIBICON)]
+        self.bibcelltemplate=self.site.template[os.path.join(constants.DEFAULT,constants.BIBCELL)]
+
         for temp in self.site.template:
-            if 'bibentry' in temp:
+            if (self.site.theme in temp) and (constants.BIBENTRY in temp):
                 self.bibentrytemplate = self.site.template[temp]
-            elif 'bibicon' in temp:
+            elif (self.site.theme in temp) and (constants.BIBICON in temp):
                 self.bibicontemplate = self.site.template[temp]
-            elif 'bibcell' in temp:
+            elif (self.site.theme in temp) and (constants.BIBCELL in temp):
                 self.bibcelltemplate = self.site.template[temp]
                 
     def build(self):
@@ -54,4 +63,4 @@ class BibEntry:
             icons += self.bibicontemplate.substitute(href=self.data['url']+'/bibtex',
                                                      icon=type_to_icon['bib'],
                                                      icontype='bib')                   
-        self.html = self.bibcelltemplate.substitute(fielddata=entry, icons=icons)
+        self.html = self.bibcelltemplate.substitute(publitype=self.data['type'],fielddata=entry, icons=icons)
