@@ -203,9 +203,16 @@ class WebSite:
         # check in current theme has a header file if not use DEFAULT theme
         if header not in self.template:
             header = os.path.join(constants.DEFAULT,constants.HEADER)
-
+        if "header.md" in os.listdir(self.content_d):
+            with open(os.path.join(self.content_d, "header.md") )as mdfile:
+                text = mdfile.read()
+                html = self.md.convert(text)
+        else:
+            html = ''
+            
         self.header = self.template[header].substitute(title = self.title,
-                                                       subtitle = self.subtitle)
+                                                       subtitle = self.subtitle,
+                                                       html = html)
         
             
 
