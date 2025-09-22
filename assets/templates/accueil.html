@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{tab}}</title>
+  <link rel="stylesheet" href="{{css}}">
+  {{highlightcss}}
+  <script type="module" src="{{js}}"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Allerta+Stencil">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+</head>
+<!-- Bandeau image -->
+<body>
+  <div class="header-banner">
+    <div id="title">{{titre}}</div>
+    <div id="subtitle">{{soustitre}}</div>
+  </div>
+  <nav id="menu-placeholder">
+    {{menu}}
+  </nav>
+  <main class="content">
+
+    <div class="block">
+      <div class="left">
+        <img src="{{idimg}}" alt="Exemple image">
+      </div>
+      <div class="right" id="aboutme">
+	{{contenu}}
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="left" id="publirecente">
+	<h2>Publications récentes</h2>
+      </div>
+
+      <div class="right" id="publiHAL">
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="left">
+        <h2>Contact</h2>
+      </div>
+      <div class="right" id="contact">
+	<p><i class="material-icons">mail_outline</i>{{email}}</p>
+	<p><i class="material-icons">phone</i>{{telephone}}</p>
+	<p><i class="material-icons">place</i>{{adresse}}</p>
+	<p><i class="material-icons">meeting_room</i>{{bureau}}</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Pied de page -->
+  <div class="logo" id="logos">
+    <p>
+      <a href="{{univhref}}"><img alt="{{univ}}"
+      src="{{univimg}}" /></a>
+      <a href="{{labhref}}"><img alt="{{lab}}"
+      src="{{labimg}}"/></a></p>
+  </div>
+
+  <footer>
+    {{footer}}
+  </footer>
+
+</body>
+</html>
