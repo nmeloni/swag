@@ -97,7 +97,7 @@ class StaticSiteGenerator:
         """
         Génère le html du footer des pages web
         """
-        html = f"""<p>Powered by <a href="/software/swag/swag.html"><b>SWAG</b></a></p>
+        html = f"""<p>Powered by <a href="https://plmlab.math.cnrs.fr/melon359/swag"><b>SWAG</b></a></p>
 <p>MaJ {self.default_metadata['date_generation']}</p>
         """
         return html
