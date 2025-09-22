@@ -22,8 +22,8 @@ The easiest way to do so is to use
 system for Python softwares. If Python is installed on your system *pip* should come with it, otherwise run
 
 ```
-	:::bash
-	$ sudo apt-get install python-pip
+:::bash
+$ sudo apt-get install python-pip
 ```
 
 For Mac users, the command
