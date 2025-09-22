@@ -1,5 +1,5 @@
 
-# `SWAG`
+# SWAG
 **SWAG** is a static website generator written in pure
 [Python](https://www.python.org/) and aimed at publishing simple academics
 websites. 
@@ -8,8 +8,6 @@ websites.
 
 * generates html pages from [Markdown](https://daringfireball.net/projects/markdown/) pages 
 * code highlighting based one [Pygments](https://pygments.org/)
-* [bibtex](https://pygments.org/) elementary parser for publication list
-
 
 # Configuration
 
@@ -23,8 +21,10 @@ The easiest way to do so is to use
 [pip](https://pip.pypa.io/en/latest/index.html): a package management
 system for Python softwares. If Python is installed on your system *pip* should come with it, otherwise run
 
-	::bash
+```
+	:::bash
 	$ sudo apt-get install python-pip
+```
 
 For Mac users, the command
 
