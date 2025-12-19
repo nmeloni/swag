@@ -239,6 +239,35 @@ nav a:hover {
 #contact a {
      color: var(--white);
 }
+
+/* Blog */
+#liste-articles {
+    margin: 0 auto;
+    padding-top: 20px;
+}
+
+.blog-item {
+    list-style-type: none;
+    border-bottom: 1px solid #e0e0e0;
+}
+.blog-date {
+    color: #333;
+    font-family: monospace;
+    font-weight: 700;
+}
+.blog-titre {
+    font-family: "Allerta Stencil", sans-serif ;
+    line-height: 1.3;
+    font-weight: 900;
+}
+
+.blog-titre a {
+    color: var(--blue);
+    transition: color 0.2s ease;
+}
+
+
+
 /* Pied de page */
 footer {
     background-color: var(--blue);

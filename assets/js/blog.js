@@ -13,7 +13,7 @@ async function createBlogHTML( url ){
 		const li = document.createElement('li');
 		li.classList.add('blog-item');
 		li.innerHTML = `
-            <div> <span>${article.date}: </span> <a href="${article.url}">${article.titre}</a> </div> </div>
+            <div> <span class="blog-date">${article.date}: </span><span class="blog-titre"> <a href="${article.url}">${article.titre}</a></span> </div> </div>
         `;
 		console.log(li);
 		blogSection.appendChild(li);
