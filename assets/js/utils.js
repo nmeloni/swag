@@ -16,7 +16,14 @@ export function loadMenu() {
 	}
     }); 
 }
-
+///////////////////////////
+// Parseur de dates
+///////////////////////////
+export function parseDate(dateStr) {
+    // "15/01/2025" → Date object
+    const [jour, mois, annee] = dateStr.split('/');
+    return new Date(annee, mois - 1, jour);
+}
 ///////////////////////////
 // Getion des publications
 ///////////////////////////

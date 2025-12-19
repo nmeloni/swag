@@ -1,0 +1,28 @@
+import {  parseDate } from '/assets/js/utils.js';
+
+async function createBlogHTML( url ){
+    try{
+	const response = await fetch(url);
+	const data = await response.json(); 
+	data.sort((a,b) => { return parseDate(b.date) - parseDate(a.date); });//On trie par date
+	const mainContainer = document.getElementById("liste-articles");
+	const blogSection = document.createElement('ul');
+	blogSection.innerHTML = '';
+	data
+	    .forEach(article => {
+		const li = document.createElement('li');
+		li.classList.add('blog-item');
+		li.innerHTML = `
+            <div> <span>${article.date}: </span> <a href="${article.url}">${article.titre}</a> </div> </div>
+        `;
+		console.log(li);
+		blogSection.appendChild(li);
+	    });
+	mainContainer.appendChild(blogSection);
+	
+    }catch(error) {
+	console.error(error);
+    }
+}
+
+createBlogHTML('/data/json/blog.json');
