@@ -8,20 +8,23 @@
   <link rel="stylesheet" href="{{css}}">
   {{highlightcss}}
   <script type="module" src="{{js}}"></script>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Allerta+Stencil">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 </head>
 <body>
-  <div class="header-banner"></div>
-  <nav id="menu-placeholder">
-    {{menu}}
-  </nav>
+  <header>
+    <div class="header-inner">
+      <div class="site-brand">
+        <div class="site-title">{{titre}}</div>
+        <div class="site-subtitle">{{soustitre}}</div>
+      </div>
+      <nav>{{menu}}</nav>
+    </div>
+  </header>
   <main class="content">
     {{contenu}}
   </main>
-
   <footer>
     {{footer}}
   </footer>
-
 </body>
 </html>

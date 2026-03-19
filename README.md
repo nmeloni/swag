@@ -1,76 +1,374 @@
+# SW@G — Static Website Academic Generator
 
-# SWAG
-**SWAG** is a static website generator written in pure
-[Python](https://www.python.org/) and aimed at publishing simple academics
-websites. 
+**SWAG** est un générateur de sites statiques écrit en Python, conçu pour les enseignants-chercheurs et académiques souhaitant publier leur site personnel simplement, sans infrastructure serveur ni base de données.
 
-### Current feaures
+Un fichier Markdown → une page HTML. Un dossier → un site complet.
 
-* generates html pages from [Markdown](https://daringfireball.net/projects/markdown/) pages 
-* code highlighting based one [Pygments](https://pygments.org/)
+---
 
-# Configuration
+## Fonctionnalités
 
-To install **SWAG** you must first make sure that the following dependencies are met:
+- **Conversion Markdown → HTML** avec extensions (tableaux, code, notes de bas de page)
+- **Coloration syntaxique** du code via [Pygments](https://pygments.org/)
+- **15 thèmes visuels** prêts à l'emploi, facilement interchangeables
+- **Génération automatique des index JSON** à partir du front matter (blog, cours, logiciels)
+- **Intégration HAL** : les publications récentes sont chargées automatiquement via l'API HAL
+- **Initialisation interactive** (`swag --quickstart`) pour créer un projet complet en quelques secondes
+- **Serveur de développement** intégré pour prévisualiser le site localement
+- Aucune dépendance JavaScript côté serveur — tout est statique
 
-- [Python](https://www.python.org/downloads/)
-- [Python Markdown](https://python-markdown.github.io/)
-- [Pygments](http://pygments.org/) (for code highlighting)
+---
 
-The easiest way to do so is to use
-[pip](https://pip.pypa.io/en/latest/index.html): a package management
-system for Python softwares. If Python is installed on your system *pip* should come with it, otherwise run
+## Prérequis
 
-```bash
-$ sudo apt-get install python-pip
-```
+- Python 3.8+
+- pip
 
-For Mac users, the command
+---
 
-```bash
-$ sudo easy_install pip
-```
-
-should do the work.
-
-For Windows users installing the latest version of Python should
-provide access to *pip* in PowerShell.
-
-After that, simply run
+## Installation
 
 ```bash
-$ sudo pip install markdown
-$ sudo pip install Pygments
+git clone https://github.com/votre-compte/swag.git
+cd swag
+python3 setup.py
 ```
 
-You might get the following error if your network uses a proxy
-	
-```bash
-Cannot fetch index base URL https://pypi.python.org/simple/
-```
+Le script `setup.py` vérifie les dépendances Python (`markdown`, `pygments`), les installe si nécessaire, et crée un lien symbolique `swag` dans `~/.local/bin`.
 
-One solution is to specify your proxy configuration in the pip
-command:
+Vérifiez que `~/.local/bin` est dans votre `PATH` :
 
 ```bash
-$ sudo pip --proxy=http://username:password@proxy.example.com:port/ 
-install markdown
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
 ```
 
-You are now ready to install SWAG.
-
-# Install
-
-The easiest way to install SWAG is through [`git`](https://git-scm.com/):
+Vérification :
 
 ```bash
-$ git clone git@plmlab.math.cnrs.fr:melon359/swag.git
+swag --help
 ```
 
-After that, on Linux system, simply run the `setup.py` script and SWAG
-should be ready for usage.
+---
 
-On other systems you have to make sure that the SWAG directory is
-added to the `PYTHONPATH` enviromnent variable, which can be a tedious
-endeavour.
+## Démarrage rapide
 
+La commande `--quickstart` crée un projet complet de façon interactive :
+
+```bash
+mkdir mon-site && cd mon-site
+swag --quickstart
+```
+
+Elle pose une série de questions (nom, poste, université, laboratoire, identifiant HAL, thème, sections à activer) puis génère automatiquement :
+
+- `config.ini` — configuration complète du site
+- `content/index.md` — page d'accueil
+- `content/blog/`, `content/enseignement/`, `content/recherche/`, `content/software/` — selon les sections choisies, avec des fichiers exemples commentés
+- `data/img/` — dossier pour les images
+
+```
+=== SWAG — Initialisation rapide ===
+
+--- Informations personnelles ---
+Votre nom              [Mon Nom] :
+Votre poste            [Maître de conférences] :
+...
+```
+
+Puis buildez et prévisualisez :
+
+```bash
+swag --build
+swag --serve
+# Ouvrir http://localhost:8000
+```
+
+---
+
+## Commandes
+
+| Commande | Description |
+|---|---|
+| `swag --quickstart` | Initialisation interactive guidée (projet complet) |
+| `swag --init` | Génère uniquement un `config.ini` vide |
+| `swag --build` | Compile le site dans `output/` |
+| `swag --serve` | Lance un serveur local sur le port 8000 |
+| `swag --serve -p 8080` | Serveur sur un port personnalisé |
+| `swag --themes` | Liste les thèmes disponibles |
+| `swag --help` | Affiche l'aide |
+
+---
+
+## Structure d'un projet
+
+```
+mon-site/
+├── config.ini              ← configuration du site
+├── content/                ← sources Markdown
+│   ├── index.md            ← page d'accueil (template: accueil.html)
+│   ├── blog/
+│   │   ├── index.md        ← liste des articles
+│   │   └── mon-article.md
+│   ├── enseignement/
+│   │   ├── index.md
+│   │   └── mon-cours.md
+│   ├── recherche/
+│   │   └── index.md
+│   └── software/
+│       ├── index.md
+│       └── mon-logiciel.md
+├── data/                   ← assets statiques (images, PDF...)
+│   └── img/
+│       ├── photo.jpg       ← photo de profil (nom configurable)
+│       ├── logo_univ.png
+│       └── logo_lab.png
+└── output/                 ← site généré (déployez ce dossier)
+```
+
+---
+
+## Configuration (`config.ini`)
+
+```ini
+[GENERAL]
+tab: Prénom Nom              # titre de l'onglet navigateur
+titre: Prénom Nom            # nom affiché dans le header
+soustitre: Maître de conférences, Mon université
+auteur: Prénom Nom
+favicon: favicon.ico
+theme: default               # nom du thème (voir liste ci-dessous)
+default_highlightcss: vs.css # thème de coloration syntaxique
+hal_id: dupont-marie         # identifiant HAL (laisser vide si aucun)
+
+[LOGOS]
+univ: Mon université
+univimg: /data/img/logo_univ.png
+univhref: https://www.mon-univ.fr
+lab: Mon laboratoire
+labimg: /data/img/logo_lab.png
+labhref: https://mon-labo.fr
+
+[CONTACT]
+email: prenom.nom@univ.fr
+telephone: +33 4 XX XX XX XX
+adresse: Bâtiment X, 123 rue de l'Université, 00000 Ville
+bureau: Bureau X.XXX
+
+[PATHS]
+content: content
+output: output
+data: data
+
+[JSON_INDEXES]
+blog: blog.json              # index JSON généré automatiquement
+enseignement: cours.json
+software: software.json
+```
+
+---
+
+## Front matter
+
+Les fichiers Markdown utilisent un en-tête YAML entre `---` pour configurer la page.
+
+### Page d'accueil (`content/index.md`)
+
+```markdown
+---
+template: accueil.html
+js: accueil.js
+idimg: /data/img/photo.jpg   # chemin de la photo de profil (nom libre, tous formats)
+---
+
+Texte de présentation en Markdown...
+```
+
+La photo de profil peut avoir n'importe quel nom et format supporté par le navigateur (`.jpg`, `.png`, `.webp`, `.svg`...) — seul le champ `idimg` doit être mis à jour.
+
+### Article de blog (`content/blog/mon-article.md`)
+
+```markdown
+---
+title: Titre de l'article
+date: 25/03/2026
+---
+
+Contenu en Markdown...
+```
+
+### Cours (`content/enseignement/mon-cours.md`)
+
+```markdown
+---
+title: Algorithmique avancée
+year: 2026
+thumbnail: /data/img/algo.png
+---
+
+Description du cours...
+```
+
+### Logiciel (`content/software/mon-logiciel.md`)
+
+```markdown
+---
+title: Mon logiciel
+year: 2024
+thumbnail: /data/img/logiciel.png
+---
+
+Description...
+```
+
+### Options communes
+
+| Champ | Description |
+|---|---|
+| `template` | Template HTML à utiliser (`default.html` par défaut, `accueil.html` pour la home) |
+| `js` | Module JavaScript à charger (`blog.js`, `enseignement.js`, `recherche.js`, `software.js`) |
+| `titre` | Libellé dans le menu de navigation |
+| `menu_order` | Ordre d'apparition dans le menu (entier, plus petit = plus à gauche) |
+| `highlightcss` | Thème de coloration syntaxique pour cette page uniquement |
+
+---
+
+## Index JSON automatiques
+
+La section `[JSON_INDEXES]` dans `config.ini` indique quelles sections doivent générer un index JSON. À chaque `swag --build`, SWAG scanne les fichiers `.md` de la section (sauf `index.md`), extrait leur front matter et génère un fichier JSON dans `output/data/json/`.
+
+Ces JSON sont consommés par les modules JavaScript pour afficher les listes de cours, articles, logiciels.
+
+> **Ne modifiez jamais ces fichiers JSON manuellement** — ils sont regénérés à chaque build. Éditez les front matters des fichiers `.md` à la place.
+
+---
+
+## Intégration HAL
+
+Si `hal_id` est renseigné dans `config.ini`, il est injecté dans les templates sous forme de balise meta :
+
+```html
+<meta name="hal-id" content="dupont-marie">
+```
+
+Les modules `accueil.js` et `recherche.js` lisent cette balise et interrogent l'API HAL pour afficher automatiquement les publications récentes, sans aucune intervention manuelle.
+
+---
+
+## Coloration syntaxique
+
+Le champ `default_highlightcss` dans `config.ini` définit le thème Pygments global. Les thèmes disponibles sont dans `assets/css/codehighlight/` :
+
+| Thème | Style |
+|---|---|
+| `vs.css` | Visual Studio (clair) — défaut |
+| `monokai.css` | Monokai (sombre) |
+| `zenburn.css` | Zenburn (sombre, doux) |
+| `github.css` | GitHub (clair) |
+| `solarized.css` | Solarized |
+
+Chaque page peut surcharger le thème global avec `highlightcss: monokai.css` dans son front matter.
+
+---
+
+## Galerie des thèmes
+
+Pour changer de thème : `theme: nom_du_theme` dans `config.ini`.
+
+### Modernes et polyvalents
+
+| `default` | `minimal` | `nordic` |
+|:---:|:---:|:---:|
+| ![default](docs/themes/default.png) | ![minimal](docs/themes/minimal.png) | ![nordic](docs/themes/nordic.png) |
+| Inter, bleu ardoise, épuré | Georgia serif, sobre | Outfit, scandinave, très aéré |
+
+| `slate` | `dark` | |
+|:---:|:---:|:---:|
+| ![slate](docs/themes/slate.png) | ![dark](docs/themes/dark.png) | |
+| Inter, violet/gris, style Notion | Fira Code, fond noir, GitHub Dark | |
+
+### Colorés et chaleureux
+
+| `coral` | `sunset` | `ocean` |
+|:---:|:---:|:---:|
+| ![coral](docs/themes/coral.png) | ![sunset](docs/themes/sunset.png) | ![ocean](docs/themes/ocean.png) |
+| Poppins, rose→violet, dynamique | Nunito, terracotta, tons chauds | Nunito, dégradé bleu marin |
+
+| `forest` | | |
+|:---:|:---:|:---:|
+| ![forest](docs/themes/forest.png) | | |
+| Lato, vert forêt, naturel | | |
+
+### Classiques et typographiques
+
+| `vintage` | `paper` | `newspaper` |
+|:---:|:---:|:---:|
+| ![vintage](docs/themes/vintage.png) | ![paper](docs/themes/paper.png) | ![newspaper](docs/themes/newspaper.png) |
+| Playfair Display, crème/bordeaux | Libre Baskerville, journal académique | Playfair Display, presse écrite |
+
+### Technique et monospace
+
+| `mono` | `retro` | |
+|:---:|:---:|:---:|
+| ![mono](docs/themes/mono.png) | ![retro](docs/themes/retro.png) | |
+| JetBrains Mono, fond clair, prompt `>` | VT323, phosphore vert, CRT | |
+
+### Thème institutionnel
+
+| `utln` |
+|:---:|
+| ![utln](docs/themes/utln.png) |
+| Thème Université de Toulon — bandeau image, palette bleue UTLN |
+
+> Les captures d'écran sont à placer dans `docs/themes/<nom_du_theme>.png`.
+
+---
+
+## Ajouter du contenu
+
+### Nouvel article de blog
+
+```bash
+# Créer le fichier
+cat > content/blog/mon-article.md << 'EOF'
+---
+title: Mon article
+date: 25/03/2026
+---
+
+Contenu en Markdown.
+EOF
+
+# Rebuilder
+swag --build
+```
+
+### Nouveau cours
+
+Créer `content/enseignement/mon-cours.md` avec `title`, `year`, `thumbnail` dans le front matter. `swag --build` met à jour automatiquement `cours.json`.
+
+### Nouveau logiciel
+
+Créer `content/software/mon-logiciel.md` avec `title`, `year`, `thumbnail`. Même principe.
+
+---
+
+## Déploiement
+
+Le dossier `output/` contient le site complet, prêt à être déployé sur n'importe quel hébergeur de fichiers statiques :
+
+```bash
+swag --build
+
+# Exemples de déploiement
+rsync -av output/ user@serveur:/var/www/html/
+# ou
+scp -r output/* user@serveur:/var/www/html/
+# ou simplement copier output/ sur un serveur web
+```
+
+---
+
+## Licence
+
+SWAG est distribué sous licence libre — voir le fichier [COPYING](COPYING).

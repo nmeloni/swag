@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="hal-id" content="{{hal_id}}">
+  <title>{{tab}}</title>
+  <link rel="stylesheet" href="{{css}}">
+  {{highlightcss}}
+  <script type="module" src="{{js}}"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600&display=swap">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <span class="site-title">{{titre}}</span>
+      <nav>{{menu}}</nav>
+    </div>
+    <p class="site-subtitle">{{soustitre}}</p>
+  </header>
+  <main class="content">
+    <section class="profile card">
+      <img src="{{idimg}}" alt="Photo" class="profile-img">
+      <div class="profile-text">
+        {{contenu}}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Publications récentes</h2>
+      <div id="publiHAL"></div>
+    </section>
+
+    <section class="card contact">
+      <h2>Contact</h2>
+      <ul>
+        <li><span class="label">email</span> <a href="mailto:{{email}}">{{email}}</a></li>
+        <li><span class="label">tél</span> {{telephone}}</li>
+        <li><span class="label">adresse</span> {{adresse}}</li>
+        <li><span class="label">bureau</span> {{bureau}}</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="logos">
+    <a href="{{univhref}}"><img alt="{{univ}}" src="{{univimg}}"></a>
+    <a href="{{labhref}}"><img alt="{{lab}}" src="{{labimg}}"></a>
+  </div>
+
+  <footer>
+    {{footer}}
+  </footer>
+</body>
+</html>

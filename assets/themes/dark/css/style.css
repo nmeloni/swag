@@ -1,0 +1,331 @@
+/* ===========================
+   Thème : Dark
+   Sombre, moderne, style tech
+   =========================== */
+
+:root {
+    --color-bg: #0d1117;
+    --color-surface: #161b22;
+    --color-border: #30363d;
+    --color-text: #e6edf3;
+    --color-muted: #8b949e;
+    --color-accent: #58a6ff;
+    --color-accent-hover: #79c0ff;
+    --color-green: #3fb950;
+    --color-header-bg: #010409;
+    --color-footer-bg: #010409;
+    --color-footer-text: #8b949e;
+    --max-width: 960px;
+    --radius: 6px;
+
+    --color-year: #58a6ff;
+    --color-art: #58a6ff;
+    --color-comm: #3fb950;
+    --color-these: #bc8cff;
+    --color-hdr: #f778ba;
+    --color-report: #d29922;
+    --color-book: #3fb950;
+    --color-chap: #39d353;
+    --color-other: #8b949e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+/* ---- Header ---- */
+header {
+    background: var(--color-header-bg);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.header-inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+}
+
+.site-title {
+    font-family: 'Fira Code', monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    letter-spacing: 0.5px;
+}
+
+.site-subtitle {
+    font-size: 0.82rem;
+    color: var(--color-muted);
+    font-family: 'Fira Code', monospace;
+    padding: 0.3rem 1.5rem 0.6rem;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    border-top: 1px solid var(--color-border);
+}
+
+/* ---- Navigation ---- */
+nav ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+}
+
+nav li a {
+    display: block;
+    padding: 0.35rem 0.75rem;
+    color: var(--color-muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    border-radius: var(--radius);
+    transition: color 0.15s, background 0.15s;
+}
+
+nav li a:hover {
+    color: var(--color-text);
+    background: var(--color-border);
+}
+
+/* ---- Main ---- */
+.content {
+    max-width: var(--max-width);
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+}
+
+h1, h2, h3, h4, h5 {
+    font-family: 'Fira Code', monospace;
+    color: var(--color-accent);
+    margin-top: 1.5rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 0.35rem;
+}
+
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.1rem; }
+
+p { margin-bottom: 1rem; }
+
+a { color: var(--color-accent); text-decoration: none; }
+a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+
+ul, ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+li { margin-bottom: 0.3rem; }
+
+code {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.88em;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: var(--color-green);
+}
+
+pre {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+}
+pre code { background: none; border: none; padding: 0; }
+
+blockquote {
+    border-left: 3px solid var(--color-accent);
+    padding: 0.5rem 1rem;
+    color: var(--color-muted);
+    background: var(--color-surface);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin: 1rem 0;
+}
+
+/* ---- Card ---- */
+.card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+/* ---- Profile ---- */
+.profile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: flex-start;
+}
+
+.profile-img {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-accent);
+    flex-shrink: 0;
+}
+
+.profile-text { flex: 1 1 280px; }
+
+/* ---- Contact ---- */
+.contact ul { list-style: none; padding: 0; }
+.contact li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.label {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.78rem;
+    color: var(--color-green);
+    margin-right: 0.5rem;
+    background: rgba(63, 185, 80, 0.1);
+    padding: 1px 6px;
+    border-radius: 3px;
+}
+
+/* ---- Logos ---- */
+.logos {
+    max-width: var(--max-width);
+    margin: 1.5rem auto;
+    padding: 0 1.5rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+    filter: grayscale(0.5) brightness(0.75);
+}
+.logos img { height: 60px; opacity: 0.7; transition: opacity 0.2s; }
+.logos img:hover { opacity: 1; }
+
+/* ---- Publications ---- */
+.pub-item {
+    display: flex;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--color-border);
+    align-items: flex-start;
+}
+.pub-thumb { width: 65px; height: 85px; object-fit: cover; border: 1px solid var(--color-border); flex-shrink: 0; }
+.pub-thumb.placeholder { background: var(--color-surface); }
+.pub-content { flex: 1; }
+.pub-title a { font-weight: 600; font-size: 0.95rem; color: var(--color-text); }
+.pub-authors { font-size: 0.85rem; color: var(--color-muted); margin: 0.2rem 0; }
+.pub-ref { font-size: 0.8rem; color: var(--color-muted); }
+
+.pub-type, .pub-year {
+    display: inline-block;
+    padding: 0.1em 0.5em;
+    font-size: 0.72rem;
+    font-weight: bold;
+    border-radius: 3px;
+    margin-right: 0.3rem;
+    font-family: 'Fira Code', monospace;
+    color: #0d1117;
+}
+.pub-year { background: var(--color-year); }
+.type-art         { background: var(--color-art); }
+.type-comm        { background: var(--color-comm); }
+.type-proceedings { background: var(--color-comm); }
+.type-these       { background: var(--color-these); }
+.type-hdr         { background: var(--color-hdr); }
+.type-report      { background: var(--color-report); }
+.type-book        { background: var(--color-book); }
+.type-chap        { background: var(--color-chap); }
+.type-couv        { background: var(--color-comm); }
+.type-other       { background: var(--color-other); color: #fff; }
+
+/* ---- Blog ---- */
+#liste-articles { list-style: none; padding: 0; }
+.blog-item { padding: 0.6rem 0; border-bottom: 1px solid var(--color-border); }
+.blog-date {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.82rem;
+    color: var(--color-green);
+    margin-right: 1rem;
+}
+.blog-titre a { color: var(--color-accent); font-weight: 600; }
+
+/* ---- Grid ---- */
+.grid {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem 0;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.grid-card {
+    position: relative;
+    aspect-ratio: 4/3;
+    background-size: cover;
+    background-position: center;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.grid-card:hover {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 14px rgba(88, 166, 255, 0.2);
+}
+
+.grid-card a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+    width: 100%;
+    color: #fff;
+    text-decoration: none;
+    background: rgba(13, 17, 23, 0.65);
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'Fira Code', monospace;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    padding: 0.5rem;
+}
+
+.grid-section { margin: 2rem 0; }
+.grid-section h1, .grid-section h2 { margin-bottom: 1rem; }
+.grid-section.archive {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--color-border);
+}
+
+/* ---- Footer ---- */
+footer {
+    background: var(--color-footer-bg);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-footer-text);
+    text-align: center;
+    padding: 1rem;
+    margin-top: 3rem;
+    font-size: 0.82rem;
+    font-family: 'Fira Code', monospace;
+}
+footer a { color: var(--color-accent); }
+
+/* ---- Responsive ---- */
+@media (max-width: 600px) {
+    nav ul { flex-direction: column; }
+    .profile { flex-direction: column; align-items: center; }
+    .header-inner { flex-direction: column; align-items: flex-start; }
+}

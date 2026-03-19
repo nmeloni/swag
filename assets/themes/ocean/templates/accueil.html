@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="hal-id" content="{{hal_id}}">
+  <title>{{tab}}</title>
+  <link rel="stylesheet" href="{{css}}">
+  {{highlightcss}}
+  <script type="module" src="{{js}}"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Raleway:wght@400;700&display=swap">
+</head>
+<body>
+  <header>
+    <div class="header-wave">
+      <div class="header-inner">
+        <div class="site-title">{{titre}}</div>
+        <div class="site-subtitle">{{soustitre}}</div>
+      </div>
+    </div>
+    <nav>{{menu}}</nav>
+  </header>
+  <main class="content">
+    <section class="profile bubble">
+      <img src="{{idimg}}" alt="Photo" class="profile-img">
+      <div class="profile-text">
+        {{contenu}}
+      </div>
+    </section>
+
+    <section class="bubble">
+      <h2>Publications récentes</h2>
+      <div id="publiHAL"></div>
+    </section>
+
+    <section class="bubble contact">
+      <h2>Contact</h2>
+      <ul>
+        <li><strong>Email :</strong> <a href="mailto:{{email}}">{{email}}</a></li>
+        <li><strong>Tél :</strong> {{telephone}}</li>
+        <li><strong>Adresse :</strong> {{adresse}}</li>
+        <li><strong>Bureau :</strong> {{bureau}}</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="logos">
+    <a href="{{univhref}}"><img alt="{{univ}}" src="{{univimg}}"></a>
+    <a href="{{labhref}}"><img alt="{{lab}}" src="{{labimg}}"></a>
+  </div>
+
+  <footer>
+    {{footer}}
+  </footer>
+</body>
+</html>
