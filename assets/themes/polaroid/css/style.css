@@ -1,0 +1,323 @@
+/* ===== POLAROID THEME ===== */
+/* Handmade / cork board / instant photo aesthetic */
+
+:root {
+  --cork: #c4934a;
+  --bg: #b8813a;
+  --surface: #fff;
+  --border: #d9c4a0;
+  --shadow: rgba(0, 0, 0, 0.25);
+  --accent: #e05a2b;
+  --accent2: #c0392b;
+  --text: #2c1f0e;
+  --text-muted: #7a6040;
+  --nav-bg: #2c1f0e;
+  --tape: rgba(255,230,150,0.65);
+  --font-hand: 'Caveat', cursive;
+  --font-body: 'Nunito', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  /* Cork board texture */
+  background-image:
+    radial-gradient(ellipse at 20% 30%, rgba(180,120,40,0.4) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(140,90,20,0.4) 0%, transparent 50%),
+    radial-gradient(circle at 1px 1px, rgba(0,0,0,0.08) 1px, transparent 0);
+  background-size: 60% 60%, 60% 60%, 4px 4px;
+}
+
+/* ── Header ── */
+header {
+  background: var(--nav-bg);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.2rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.site-brand {}
+
+.site-title {
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.site-subtitle {
+  font-family: var(--font-hand);
+  font-size: 1.1rem;
+  color: rgba(255,255,255,0.6);
+  margin-top: -0.2rem;
+}
+
+/* ── Nav ── */
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+nav li a {
+  display: block;
+  padding: 0.35rem 0.85rem;
+  text-decoration: none;
+  color: rgba(255,255,255,0.75);
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  border-radius: 3px;
+  transition: background 0.2s, color 0.2s;
+}
+
+nav li a:hover,
+nav li a.active {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+/* ── Main ── */
+main.content {
+  max-width: 1100px;
+  margin: 2.5rem auto;
+  padding: 0 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+/* ── Cards (polaroid style) ── */
+.card {
+  background: var(--surface);
+  /* Polaroid frame: thick bottom border = caption area */
+  padding: 1.2rem 1.2rem 3rem;
+  box-shadow:
+    0 2px 4px rgba(0,0,0,0.15),
+    0 6px 20px rgba(0,0,0,0.25),
+    0 0 0 1px rgba(0,0,0,0.08);
+  position: relative;
+}
+
+/* Tape strip across top */
+.card::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 70px;
+  height: 22px;
+  background: var(--tape);
+  border: 1px solid rgba(200,160,60,0.4);
+  z-index: 1;
+}
+
+/* Slight rotation - alternating */
+.card:nth-child(odd)  { transform: rotate(-1.2deg); }
+.card:nth-child(even) { transform: rotate(0.8deg);  }
+
+/* Hover: straighten */
+.card:hover { transform: rotate(0deg) scale(1.01); transition: transform 0.2s; z-index: 2; }
+
+.card h2 {
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 1rem;
+  /* Caption look */
+  text-align: center;
+}
+
+/* ── Profile ── */
+.profile {
+  /* Reset rotation for profile card - it's the hero */
+  transform: rotate(0deg) !important;
+}
+
+.profile-inner {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+/* Polaroid photo wrapper */
+.polaroid-wrap {
+  flex-shrink: 0;
+  background: #fff;
+  padding: 0.6rem 0.6rem 2.5rem;
+  box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+  transform: rotate(-2.5deg);
+  transition: transform 0.2s;
+}
+
+.polaroid-wrap:hover { transform: rotate(0deg); }
+
+.profile-img {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Typography ── */
+h1, h2, h3 {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  color: var(--text);
+}
+
+h1 { font-size: 2rem; margin-bottom: 1rem; }
+h2 { font-size: 1.6rem; margin: 1.4rem 0 0.7rem; }
+h3 { font-size: 1.3rem; margin: 1.1rem 0 0.5rem; }
+
+p { margin-bottom: 0.9rem; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent2); text-decoration: underline; }
+
+code {
+  font-family: 'Courier New', monospace;
+  background: #faf5ec;
+  border: 1px solid var(--border);
+  padding: 0.1em 0.3em;
+  font-size: 0.85em;
+  border-radius: 2px;
+}
+
+pre {
+  background: #faf5ec;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  padding: 1.2rem;
+  overflow-x: auto;
+  margin: 1.2rem 0;
+  border-radius: 0 2px 2px 0;
+}
+
+pre code { background: transparent; border: none; padding: 0; }
+
+blockquote {
+  border-left: 4px solid var(--cork);
+  padding: 0.8rem 1.2rem;
+  margin: 1.2rem 0;
+  font-style: italic;
+  color: var(--text-muted);
+  background: rgba(196,147,74,0.1);
+}
+
+ul, ol { padding-left: 1.4rem; margin-bottom: 0.9rem; }
+li { margin-bottom: 0.3rem; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+th {
+  background: var(--nav-bg);
+  color: #fff;
+  font-family: var(--font-hand);
+  font-size: 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+}
+
+td {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+}
+
+tr:nth-child(even) td { background: rgba(196,147,74,0.06); }
+
+/* ── Contact ── */
+.contact { transform: rotate(1.8deg) !important; }
+.contact ul { list-style: none; padding: 0; }
+.contact ul li { padding: 0.4rem 0; border-bottom: 1px dashed var(--border); }
+.contact ul li:last-child { border-bottom: none; }
+
+/* ── HAL publications ── */
+#publiHAL { font-size: 0.9rem; }
+
+#publiHAL .pub-item {
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+#publiHAL .pub-item:last-child { border-bottom: none; }
+
+/* ── Logos ── */
+.logos {
+  max-width: 1100px;
+  margin: 0 auto 2.5rem;
+  padding: 1rem 2rem;
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+.logos a {
+  background: #fff;
+  padding: 0.6rem 1rem 1.8rem;
+  box-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+  display: block;
+  transform: rotate(2deg);
+  transition: transform 0.2s;
+}
+
+.logos a:hover { transform: rotate(0deg); }
+
+.logos img {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+/* ── Footer ── */
+footer {
+  background: var(--nav-bg);
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+  padding: 1rem 2rem;
+  font-size: 0.82rem;
+  font-family: var(--font-hand);
+  font-size: 1rem;
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .header-inner {
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1rem;
+  }
+
+  main.content { padding: 0 1rem; margin: 1.5rem auto; gap: 2rem; }
+
+  .profile-inner { flex-direction: column; align-items: center; }
+  .polaroid-wrap { transform: rotate(0deg); }
+
+  .card:nth-child(odd),
+  .card:nth-child(even) { transform: rotate(0deg); }
+}

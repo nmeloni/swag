@@ -1,0 +1,368 @@
+/* ===== MAGAZINE THEME ===== */
+/* Editorial / newspaper magazine aesthetic */
+
+:root {
+  --bg: #f5f0e8;
+  --surface: #fefcf8;
+  --border: #d4c9b0;
+  --border-dark: #8c7b5e;
+  --accent: #cc0000;
+  --accent2: #8b0000;
+  --text: #1a1208;
+  --text-muted: #6b5d45;
+  --nav-bg: #1a1208;
+  --masthead-bg: #fefcf8;
+  --font-head: 'Playfair Display', Georgia, serif;
+  --font-body: 'Merriweather', Georgia, serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+}
+
+/* ── Masthead ── */
+.masthead {
+  background: var(--masthead-bg);
+  border-bottom: 3px double var(--border-dark);
+}
+
+.masthead-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 2rem 1rem;
+  text-align: center;
+}
+
+.masthead-rule {
+  height: 3px;
+  background: var(--text);
+  margin: 0.6rem 0 0.5rem;
+  position: relative;
+}
+
+.masthead-rule::before,
+.masthead-rule::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--text);
+}
+
+.site-title {
+  font-family: var(--font-head);
+  font-size: 3.2rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.site-subtitle {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-style: italic;
+  margin-top: 0.3rem;
+}
+
+/* ── Nav ── */
+nav {
+  background: var(--nav-bg);
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  flex-wrap: wrap;
+}
+
+nav li a {
+  display: block;
+  padding: 0.55rem 1.1rem;
+  text-decoration: none;
+  color: #c8b89a;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+nav li a:hover,
+nav li a.active {
+  color: #fff;
+}
+
+nav li + li a {
+  border-left: 1px solid #3a3020;
+}
+
+/* ── Main ── */
+main.content {
+  max-width: 1100px;
+  margin: 2.5rem auto;
+  padding: 0 2rem;
+}
+
+/* Two-column layout for default pages */
+main.content.two-col {
+  column-count: 2;
+  column-gap: 3rem;
+  column-rule: 1px solid var(--border);
+}
+
+main.content.two-col > * {
+  break-inside: avoid;
+}
+
+/* ── Hero ── */
+.hero {
+  position: relative;
+  margin-bottom: 2.5rem;
+  border: 1px solid var(--border);
+}
+
+.hero-img {
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(10,8,4,0.85));
+  padding: 2rem 1.5rem 1.2rem;
+  color: #fff;
+}
+
+.hero-name {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hero-role {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-style: italic;
+  opacity: 0.85;
+  margin-top: 0.2rem;
+}
+
+/* ── Magazine layout (accueil) ── */
+.mag-layout {
+  display: flex;
+  gap: 3rem;
+  align-items: flex-start;
+  margin-bottom: 2.5rem;
+}
+
+.mag-main {
+  flex: 2;
+  min-width: 0;
+  border-right: 1px solid var(--border);
+  padding-right: 3rem;
+}
+
+.mag-aside {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Section headers ── */
+.article-section {
+  margin-bottom: 2.5rem;
+}
+
+h2 {
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+  border-top: 3px solid var(--text);
+  border-bottom: 1px solid var(--border-dark);
+  padding: 0.4rem 0;
+  margin-bottom: 1.2rem;
+  line-height: 1.3;
+}
+
+h2 .drop-cap::first-letter,
+.mag-main p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-head);
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 0.75;
+  padding-right: 0.1em;
+  color: var(--accent);
+}
+
+h3 {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--text);
+  margin: 1.2rem 0 0.6rem;
+}
+
+/* ── Typography ── */
+p { margin-bottom: 1rem; }
+
+a { color: var(--accent2); text-decoration: none; }
+a:hover { color: var(--accent); text-decoration: underline; }
+
+strong { color: var(--text); font-weight: 700; }
+em { font-style: italic; }
+
+blockquote {
+  border-left: 4px solid var(--accent);
+  padding: 0.8rem 1.2rem;
+  margin: 1.5rem 0;
+  font-style: italic;
+  color: var(--text-muted);
+  background: rgba(204,0,0,0.04);
+}
+
+code {
+  font-family: 'Courier New', monospace;
+  background: #ede8da;
+  border: 1px solid var(--border);
+  padding: 0.1em 0.3em;
+  font-size: 0.85em;
+}
+
+pre {
+  background: #ede8da;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border-dark);
+  padding: 1.2rem;
+  overflow-x: auto;
+  margin: 1.2rem 0;
+}
+
+pre code { background: transparent; border: none; padding: 0; }
+
+ul, ol { padding-left: 1.4rem; margin-bottom: 1rem; }
+li { margin-bottom: 0.35rem; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+th {
+  background: var(--text);
+  color: #fefcf8;
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border-dark);
+  text-align: left;
+}
+
+td {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+}
+
+tr:nth-child(even) td { background: rgba(0,0,0,0.03); }
+
+/* ── Contact ── */
+.contact ul { list-style: none; padding: 0; }
+.contact ul li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.contact ul li:last-child { border-bottom: none; }
+
+/* ── HAL publications ── */
+#publiHAL { font-size: 0.88rem; }
+
+#publiHAL .pub-item {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+#publiHAL .pub-item:last-child { border-bottom: none; }
+
+/* ── Logos ── */
+.logos {
+  max-width: 1100px;
+  margin: 0 auto 2rem;
+  padding: 1.5rem 2rem;
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  border-top: 3px double var(--border-dark);
+}
+
+.logos img {
+  height: 44px;
+  width: auto;
+  filter: grayscale(100%);
+  opacity: 0.65;
+  transition: opacity 0.2s;
+}
+
+.logos a:hover img { opacity: 1; filter: none; }
+
+/* ── Footer ── */
+footer {
+  background: var(--nav-bg);
+  color: #8a7a62;
+  text-align: center;
+  padding: 1rem 2rem;
+  font-size: 0.78rem;
+  font-family: var(--font-body);
+  letter-spacing: 0.05em;
+  border-top: 4px double #3a3020;
+}
+
+/* ── Responsive ── */
+@media (max-width: 800px) {
+  .site-title { font-size: 2.2rem; }
+
+  main.content.two-col {
+    column-count: 1;
+  }
+
+  .mag-layout {
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .mag-main {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding-right: 0;
+    padding-bottom: 2rem;
+  }
+
+  main.content { padding: 0 1rem; margin: 1.5rem auto; }
+}

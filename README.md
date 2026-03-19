@@ -373,6 +373,25 @@ Pour changer de thème : `theme: nom_du_theme` dans `config.ini`.
   <td width="33%"></td>
 </tr>
 
+<tr><td colspan="3" align="center"><strong>── Design original ──</strong></td></tr>
+<tr>
+  <td width="33%" align="center">
+    <img src="docs/themes/blueprint.png" width="100%"><br>
+    <code>blueprint</code><br>
+    <sub>Exo 2, plan technique, grille bleue</sub>
+  </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/magazine.png" width="100%"><br>
+    <code>magazine</code><br>
+    <sub>Playfair Display, mise en page éditoriale</sub>
+  </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/polaroid.png" width="100%"><br>
+    <code>polaroid</code><br>
+    <sub>Caveat, liège, photos épinglées</sub>
+  </td>
+</tr>
+
 <tr><td colspan="3" align="center"><strong>── Thème institutionnel ──</strong></td></tr>
 <tr>
   <td width="33%" align="center">
