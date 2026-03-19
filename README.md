@@ -370,6 +370,19 @@ Pour changer de thème : `theme: nom_du_theme` dans `config.ini`.
     <code>retro</code><br>
     <sub>VT323, phosphore vert, CRT</sub>
   </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/ibm.png" width="100%"><br>
+    <code>ibm</code><br>
+    <sub>Share Tech Mono, phosphore ambre, IBM terminal</sub>
+  </td>
+</tr>
+<tr>
+  <td width="33%" align="center">
+    <img src="docs/themes/dos.png" width="100%"><br>
+    <code>dos</code><br>
+    <sub>Interface Norton Commander, fenêtres DOS, bleu CGA</sub>
+  </td>
+  <td width="33%"></td>
   <td width="33%"></td>
 </tr>
 

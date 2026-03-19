@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="hal-id" content="{{hal_id}}">
+  <title>{{tab}}</title>
+  <link rel="stylesheet" href="{{css}}">
+  {{highlightcss}}
+  <script type="module" src="{{js}}"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
+</head>
+<body>
+  <div class="dos-screen">
+
+    <!-- Barre de titre application -->
+    <div class="dos-appbar">
+      <span class="dos-appbar-title">ACADÉMIQUE 2.0</span>
+      <nav class="dos-nav">{{menu}}</nav>
+    </div>
+
+    <!-- Zone de travail : deux panneaux côte à côte -->
+    <div class="dos-workspace">
+
+      <!-- Panneau gauche : profil + contact + logos -->
+      <div class="dos-window left-panel">
+        <div class="dos-wintitle">{{ titre }}</div>
+        <div class="dos-wincontent">
+          <div class="profile">
+            <img src="{{idimg}}" alt="Photo" class="profile-img">
+            <div class="profile-subtitle">{{soustitre}}</div>
+          </div>
+          <div class="dos-sep">──────────────────────</div>
+          <div class="profile-text">{{contenu}}</div>
+          <div class="dos-sep">──────────────────────</div>
+          <div class="contact-block">
+            <div class="contact-row"><span class="contact-key">EMAIL </span><a href="mailto:{{email}}">{{email}}</a></div>
+            <div class="contact-row"><span class="contact-key">TÉL   </span>{{telephone}}</div>
+            <div class="contact-row"><span class="contact-key">ADRESSE</span>{{adresse}}</div>
+            <div class="contact-row"><span class="contact-key">BUREAU</span>{{bureau}}</div>
+          </div>
+          <div class="dos-sep">──────────────────────</div>
+          <div class="logos">
+            <a href="{{univhref}}"><img alt="{{univ}}" src="{{univimg}}"></a>
+            <a href="{{labhref}}"><img alt="{{lab}}" src="{{labimg}}"></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panneau droit : publications récentes -->
+      <div class="dos-window right-panel">
+        <div class="dos-wintitle">Publications récentes</div>
+        <div class="dos-wincontent">
+          <div id="publiHAL"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Barre de statut -->
+    <div class="dos-statusbar">
+      <span class="dos-status-left">{{footer}}</span>
+      <span class="dos-status-right">F1=Aide  TAB=Fenêtre suivante  F10=Menu</span>
+    </div>
+
+  </div>
+</body>
+</html>

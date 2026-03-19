@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="hal-id" content="{{hal_id}}">
+  <title>{{tab}}</title>
+  <link rel="stylesheet" href="{{css}}">
+  {{highlightcss}}
+  <script type="module" src="{{js}}"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
+</head>
+<body>
+  <div class="screen">
+    <header>
+      <div class="terminal-bar">
+        <span class="sys-label">IBM ACADEMIC TERMINAL v2.1</span>
+        <span class="sys-sep"> // </span>
+        <span class="sys-user">USER: {{titre}}</span>
+        <span class="sys-clock" id="clock"></span>
+      </div>
+      <nav>{{menu}}</nav>
+    </header>
+
+    <main class="content">
+      <div class="term-block">
+        <div class="block-header">[ {{tab}} ]</div>
+        {{contenu}}
+      </div>
+    </main>
+
+    <footer>{{footer}}</footer>
+  </div>
+
+  <script>
+    function tick() {
+      const now = new Date();
+      document.getElementById('clock').textContent =
+        now.toLocaleDateString('fr-FR') + '  ' + now.toLocaleTimeString('fr-FR');
+    }
+    tick(); setInterval(tick, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+/* ===== DOS THEME ===== */
+/* Interface style Norton Commander / Turbo Pascal — bleu IBM, fenêtres à double bordure */
+
+:root {
+  --dos-blue:    #0000aa;
+  --dos-blue2:   #000080;
+  --dos-cyan:    #55ffff;
+  --dos-white:   #aaaaaa;
+  --dos-bright:  #ffffff;
+  --dos-yellow:  #ffff55;
+  --dos-bar-bg:  #aaaaaa;
+  --dos-bar-fg:  #000000;
+  --dos-win-border: #ffffff;
+  --font: 'Share Tech Mono', 'Courier New', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 0.9rem;
+  background: var(--dos-blue2);
+  color: var(--dos-white);
+  line-height: 1.5;
+  /* Texture CGA subtile */
+  image-rendering: pixelated;
+}
+
+/* ── Conteneur plein écran ── */
+.dos-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--dos-blue);
+}
+
+/* ── Barre d'application (haut) ── */
+.dos-appbar {
+  background: var(--dos-bar-bg);
+  color: var(--dos-bar-fg);
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  flex-shrink: 0;
+  height: 1.6rem;
+  line-height: 1.6rem;
+  gap: 2rem;
+}
+
+.dos-appbar-title {
+  font-weight: bold;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* ── Nav dans la barre ── */
+.dos-nav ul {
+  list-style: none;
+  display: flex;
+  gap: 0;
+}
+
+.dos-nav li a {
+  display: block;
+  padding: 0 0.9rem;
+  text-decoration: none;
+  color: var(--dos-bar-fg);
+  font-size: 0.85rem;
+  height: 1.6rem;
+  line-height: 1.6rem;
+  transition: background 0.05s, color 0.05s;
+}
+
+.dos-nav li a:hover,
+.dos-nav li a.active {
+  background: var(--dos-blue);
+  color: var(--dos-bright);
+}
+
+/* ── Zone de travail ── */
+.dos-workspace {
+  flex: 1;
+  display: flex;
+  gap: 1px;
+  padding: 0.8rem 0.8rem 0.3rem;
+  align-items: stretch;
+  background: var(--dos-blue2);
+}
+
+.dos-workspace.single {
+  padding: 0.8rem;
+}
+
+.dos-workspace.single .dos-window {
+  width: 100%;
+}
+
+/* ── Fenêtres DOS ── */
+.dos-window {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--dos-win-border);
+  outline: 1px solid var(--dos-win-border);
+  outline-offset: 2px;
+  background: var(--dos-blue);
+  overflow: hidden;
+}
+
+.left-panel  { flex: 1 1 38%; min-width: 0; }
+.right-panel { flex: 1 1 62%; min-width: 0; }
+
+/* Titre de fenêtre (barre inversée) */
+.dos-wintitle {
+  background: var(--dos-bar-bg);
+  color: var(--dos-bar-fg);
+  text-align: center;
+  font-weight: bold;
+  font-size: 0.82rem;
+  padding: 0.1rem 0.5rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+/* Contenu de la fenêtre */
+.dos-wincontent {
+  padding: 0.6rem 0.8rem;
+  overflow-y: auto;
+  flex: 1;
+  color: var(--dos-bright);
+}
+
+/* ── Profile ── */
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.profile-img {
+  width: 80px;
+  height: 100px;
+  object-fit: cover;
+  border: 1px solid var(--dos-win-border);
+  filter: grayscale(30%) contrast(1.1);
+}
+
+.profile-subtitle {
+  font-size: 0.78rem;
+  color: var(--dos-cyan);
+  text-align: center;
+}
+
+.profile-text { font-size: 0.82rem; color: var(--dos-white); }
+
+/* ── Séparateur ── */
+.dos-sep {
+  color: var(--dos-cyan);
+  font-size: 0.8rem;
+  margin: 0.4rem 0;
+  opacity: 0.6;
+}
+
+/* ── Contact ── */
+.contact-block { font-size: 0.8rem; }
+.contact-row { padding: 0.12rem 0; }
+.contact-key {
+  color: var(--dos-cyan);
+  margin-right: 0.3rem;
+  display: inline-block;
+  min-width: 7ch;
+}
+.contact-block a { color: var(--dos-bright); text-decoration: none; }
+.contact-block a:hover { color: var(--dos-yellow); }
+
+/* ── Logos ── */
+.logos {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.logos img {
+  height: 28px;
+  width: auto;
+  filter: grayscale(100%) brightness(1.5);
+  opacity: 0.6;
+}
+
+.logos a:hover img { opacity: 1; filter: grayscale(0); }
+
+/* ── Typography ── */
+h1 {
+  font-size: 1.1rem;
+  color: var(--dos-yellow);
+  margin-bottom: 0.6rem;
+  letter-spacing: 0.05em;
+}
+
+h2 {
+  font-size: 0.95rem;
+  color: var(--dos-cyan);
+  border-bottom: 1px solid var(--dos-cyan);
+  padding-bottom: 0.15rem;
+  margin: 1rem 0 0.5rem;
+}
+
+h3 {
+  font-size: 0.9rem;
+  color: var(--dos-cyan);
+  margin: 0.8rem 0 0.3rem;
+}
+
+p { margin-bottom: 0.6rem; color: var(--dos-bright); }
+
+a { color: var(--dos-cyan); text-decoration: none; }
+a:hover { color: var(--dos-yellow); }
+
+strong { color: var(--dos-yellow); }
+em { color: var(--dos-cyan); font-style: normal; }
+
+code {
+  background: var(--dos-blue2);
+  border: 1px solid var(--dos-win-border);
+  padding: 0.05em 0.25em;
+  font-family: var(--font);
+  font-size: 0.88em;
+  color: var(--dos-cyan);
+}
+
+pre {
+  background: var(--dos-blue2);
+  border: 1px solid var(--dos-win-border);
+  padding: 0.8rem;
+  overflow-x: auto;
+  margin: 0.8rem 0;
+}
+
+pre code { background: transparent; border: none; padding: 0; }
+
+blockquote {
+  border-left: 2px solid var(--dos-cyan);
+  padding-left: 0.8rem;
+  color: var(--dos-white);
+  margin: 0.8rem 0;
+}
+
+ul, ol { padding-left: 1.2rem; margin-bottom: 0.6rem; }
+ul li::marker { color: var(--dos-cyan); }
+li { margin-bottom: 0.2rem; color: var(--dos-bright); }
+
+table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 0.82rem; }
+th {
+  background: var(--dos-bar-bg);
+  color: var(--dos-bar-fg);
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--dos-win-border);
+}
+td {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--dos-bright);
+}
+tr:nth-child(even) td { background: rgba(0,0,170,0.5); }
+
+/* ── Publications HAL ── */
+#publiHAL { font-size: 0.82rem; }
+
+.pub-type {
+  background: transparent !important;
+  border: 1px solid var(--dos-cyan) !important;
+  color: var(--dos-cyan) !important;
+  font-size: 0.7rem;
+}
+
+.pub-year {
+  background: transparent !important;
+  border: 1px solid var(--dos-white) !important;
+  color: var(--dos-white) !important;
+}
+
+.pub-authors { color: var(--dos-cyan) !important; }
+.pub-title a { color: var(--dos-bright) !important; text-decoration: none; }
+.pub-title a:hover { color: var(--dos-yellow) !important; }
+.pub-item { border-bottom-color: rgba(255,255,255,0.2) !important; }
+.pub-ref { color: var(--dos-white); }
+
+.pub-thumb {
+  filter: grayscale(60%) brightness(0.8);
+  border-color: var(--dos-win-border) !important;
+  width: 50px !important;
+  height: 65px !important;
+}
+
+/* ── Barre de statut (bas) ── */
+.dos-statusbar {
+  background: var(--dos-bar-bg);
+  color: var(--dos-bar-fg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1rem;
+  height: 1.6rem;
+  line-height: 1.6rem;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.dos-status-right {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .dos-workspace {
+    flex-direction: column;
+    padding: 0.4rem;
+  }
+
+  .left-panel, .right-panel { flex: none; }
+
+  .dos-appbar { gap: 1rem; }
+  .dos-nav ul { flex-wrap: wrap; }
+  .dos-nav li a { padding: 0 0.5rem; }
+}

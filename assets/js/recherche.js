@@ -4,7 +4,7 @@ import { loadPublicationsFromHAL, renderPublications } from '/assets/js/utils.js
     const halId = document.querySelector('meta[name="hal-id"]')?.content;
     if (!halId) return;
 
-    const main = document.querySelector('main');
+    const main = document.querySelector('main') ?? document.querySelector('.content') ?? document.body;
     if (!main) return;
 
     // Barre de tri

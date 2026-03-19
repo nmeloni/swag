@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="hal-id" content="{{hal_id}}">
+  <title>{{tab}}</title>
+  <link rel="stylesheet" href="{{css}}">
+  {{highlightcss}}
+  <script type="module" src="{{js}}"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
+</head>
+<body>
+  <div class="dos-screen">
+
+    <div class="dos-appbar">
+      <span class="dos-appbar-title">ACADÉMIQUE 2.0</span>
+      <nav class="dos-nav">{{menu}}</nav>
+    </div>
+
+    <div class="dos-workspace single">
+      <div class="dos-window">
+        <div class="dos-wintitle">{{tab}}</div>
+        <main class="dos-wincontent">
+          {{contenu}}
+        </main>
+      </div>
+    </div>
+
+    <div class="dos-statusbar">
+      <span class="dos-status-left">{{footer}}</span>
+      <span class="dos-status-right">F1=Aide  TAB=Fenêtre suivante  F10=Menu</span>
+    </div>
+
+  </div>
+</body>
+</html>
