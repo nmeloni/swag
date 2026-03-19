@@ -1,33 +1,38 @@
 import { createCardSection } from '/assets/js/utils.js';
 
-function AnneeAcademique() {
+function anneeAcademique() {
     const date = new Date();
-    const mois = date.getMonth();
-    const annee = date.getFullYear();
-    return mois >= 7 ? annee + 1 : annee;
+    return date.getMonth() >= 7 ? date.getFullYear() + 1 : date.getFullYear();
 }
 
-async function createCourseHTML(url) {
+(async () => {
+    const main = document.querySelector('main') ?? document.querySelector('.content') ?? document.body;
+    if (!main) return;
+
+    const container = document.createElement('div');
+    container.id = 'liste-des-cours';
+    main.appendChild(container);
+
     try {
-        const response = await fetch(url);
+        const response = await fetch('/data/json/cours.json');
         const data = await response.json();
         data.sort((a, b) => b.year - a.year);
 
-        const mainContainer = document.getElementById("liste-des-cours");
-        const annee = AnneeAcademique();
+        const annee = anneeAcademique();
 
         const currentData = data.filter(item => item.year == annee);
-        const currentSection = createCardSection(currentData, "current-course", ['grid-section']);
-        mainContainer.appendChild(currentSection);
-        currentSection.insertAdjacentHTML("afterbegin", `<h1>Cours de l'année ${annee - 1}-${annee}</h1>`);
+        const currentSection = createCardSection(currentData, 'current-course', ['grid-section']);
+        currentSection.insertAdjacentHTML('afterbegin', `<h2>Cours de l'année ${annee - 1}–${annee}</h2>`);
+        container.appendChild(currentSection);
 
         const pastData = data.filter(item => item.year != annee);
-        const archiveSection = createCardSection(pastData, "archive-course", ['grid-section', 'archive']);
-        mainContainer.appendChild(archiveSection);
-        archiveSection.insertAdjacentHTML("afterbegin", `<h1>Cours archivés</h1>`);
+        if (pastData.length > 0) {
+            const archiveSection = createCardSection(pastData, 'archive-course', ['grid-section', 'archive']);
+            archiveSection.insertAdjacentHTML('afterbegin', '<h2>Cours archivés</h2>');
+            container.appendChild(archiveSection);
+        }
     } catch (error) {
-        console.error(error);
+        console.error('Erreur chargement cours.json :', error);
+        container.innerHTML = '<p>Impossible de charger les cours.</p>';
     }
-}
-
-createCourseHTML('/data/json/cours.json');
+})();
