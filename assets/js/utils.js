@@ -172,7 +172,8 @@ export function createCardSection(data, gridId, classList = [], cardId = '') {
 
     data.forEach(item => {
         div.insertAdjacentHTML("beforeend", `
-<div class="grid-card" style="background-image: url(${item.thumbnail});">
+<div class="grid-card">
+  <img src="${item.thumbnail}" alt="${item.title}" class="grid-card-img">
   <a href="${item.url}">${item.title}</a>
 </div>
 `);

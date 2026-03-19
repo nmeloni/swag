@@ -559,3 +559,8 @@ footer a {
     .site-title { font-size: 2.2rem; }
     .blog-item { flex-direction: column; gap: 0.1rem; }
 }
+
+/* Filtre phosphore vert sur les images de grille */
+.grid-card-img {
+    filter: sepia(1) saturate(6) hue-rotate(78deg) brightness(0.65) contrast(1.3);
+}

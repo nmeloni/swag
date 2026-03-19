@@ -334,3 +334,8 @@ tr:nth-child(even) td { background: rgba(0,0,170,0.5); }
   .dos-nav ul { flex-wrap: wrap; }
   .dos-nav li a { padding: 0 0.5rem; }
 }
+
+/* Filtre niveaux de gris sur les images de grille */
+.grid-card-img {
+    filter: grayscale(60%) brightness(0.8) contrast(1.1);
+}
