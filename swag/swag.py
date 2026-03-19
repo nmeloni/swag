@@ -5,90 +5,104 @@ Script principal du programme SW@G
 
 from src import static_site_generator
 from pathlib import Path
-from datetime import datetime
 import getopt, sys, os, configparser
 
 
 def usage():
-    print("""usage: swag [option] ... [-h | -i | -b | -q ] ...
--h|--help       : print help
--i|--init       : create `config.ini` file
--b|--build      : build website in `output` directory
--q|--quick-start: create a basic website structure in `content` directory""")
+    print("""usage: swag [option] ...
+  -h | --help    : afficher cette aide
+  -i | --init    : créer un fichier config.ini dans le répertoire courant
+  -b | --build   : générer le site dans le répertoire output/
+  -s | --serve   : lancer un serveur de développement local
+  -p | --port N  : port du serveur (défaut : 8000)
+  --themes       : lister les thèmes disponibles""")
 
 
 def init():
-    currentdir = Path('.')
-    if Path('config.ini') not in currentdir.iterdir():
-        with open('config.ini','w') as f:
-            f.write("""[GENERAL]
-tab: homepage
-titre: homepage title
-soustitre: homemage subtitle            
-auteur: mon nom
-default_template: default.html
-default_css: default.css
+    if Path('config.ini').exists():
+        print("config.ini existe déjà.")
+        return
+
+    assets_dir = Path(__file__).parent.absolute() / 'assets'
+    with open('config.ini', 'w') as f:
+        f.write("""\
+[GENERAL]
+tab: Titre de l'onglet
+titre: Mon Nom
+soustitre: Mon poste, Mon université
+auteur: Mon Nom
+favicon: favicon.ico
+theme: default
 default_highlightcss: vs.css
+hal_id:
+
 [LOGOS]
-univ: mon université
-univimg: 
-univhref: 
-lab: mon labo
-labimg: 
-labhref: 
+univ: Mon université
+univimg: /data/img/logo_univ.png
+univhref: https://www.mon-univ.fr
+lab: Mon laboratoire
+labimg: /data/img/logo_lab.png
+labhref: https://mon-labo.fr
+
 [CONTACT]
-mail: my.email@address.foo
-phone: 12 34 56 78
-address: my address
-office: office number
+email: prenom.nom@univ.fr
+telephone:
+adresse:
+bureau:
+
 [PATHS]
-local_assets: {}
 content: content
 output: output
-template: templates
-assets: assets            
 data: data
-utils_js:
-""".format(Path(__file__).parent.absolute() /'assets' ) )
+
+[JSON_INDEXES]
+blog: blog.json
+enseignement: cours.json
+software: software.json
+""")
+    print("config.ini créé. Éditez-le puis lancez : swag --build")
+
+
+def list_themes():
+    themes_dir = Path(__file__).parent.parent / 'assets' / 'themes'
+    if not themes_dir.exists():
+        print("Aucun thème trouvé.")
+        return
+    print("Thèmes disponibles :")
+    for theme in sorted(themes_dir.iterdir()):
+        if theme.is_dir():
+            print(f"  - {theme.name}")
 
 
 def serve_site(port=8000):
-    """Lance un serveur de développement"""
+    """Lance un serveur de développement depuis output/."""
     import http.server
     import socketserver
-    import webbrowser
-    
+
     output_dir = Path("output")
-    
     if not output_dir.exists():
-        print("❌ Aucun site généré trouvé. Lancez d'abord 'swag generate'")
+        print("Aucun site généré. Lancez d'abord : swag --build")
         sys.exit(1)
-    
+
     os.chdir(output_dir)
-    
     try:
         with socketserver.TCPServer(("", port), http.server.SimpleHTTPRequestHandler) as httpd:
-            url = f"http://localhost:{port}"
-            print(f"🌐 Serveur démarré sur {url}")
-            print("📂 Serving depuis output/")
-            print("   Ctrl+C pour arrêter")
-            
+            print(f"Serveur démarré sur http://localhost:{port}")
+            print("Ctrl+C pour arrêter")
             httpd.serve_forever()
-            
     except KeyboardInterrupt:
-        print("\n👋 Serveur arrêté")
+        print("\nServeur arrêté")
     except OSError as e:
-        print(f"❌ Erreur serveur : {e}")
+        print(f"Erreur serveur : {e}")
         sys.exit(1)
 
 
-            
 def build():
-    configini = configparser.ConfigParser()
-    if Path('config.ini') not in Path('.').iterdir():
-        print("[build err] 'config.ini' could not be found\nrun\tswag --init")
+    if not Path('config.ini').exists():
+        print("config.ini introuvable. Lancez d'abord : swag --init")
         sys.exit(2)
-        
+
+    configini = configparser.ConfigParser()
     try:
         configini.read("config.ini")
     except configparser.Error as err:
@@ -97,37 +111,40 @@ def build():
 
     swag = static_site_generator.StaticSiteGenerator(configini)
     swag.build()
-    
+
+
 def main():
     try:
-        opts, args = getopt.getopt(sys.argv[1:], "hibqp:s", ["help", "init","build","quick-start","PORT", "serve"])
+        opts, args = getopt.getopt(
+            sys.argv[1:], "hibsp:",
+            ["help", "init", "build", "serve", "port=", "themes"]
+        )
     except getopt.GetoptError as err:
-        # print help information and exit:
-        print(err)  # will print something like "option -a not recognized"
+        print(err)
         usage()
         sys.exit(2)
+
     port = 8000
-    
+
     for o, a in opts:
-        if o in ("-i", "--init"):
-            init()
-        elif o in ("-h", "--help"):
+        if o in ("-p", "--port"):
+            port = int(a)
+
+    for o, a in opts:
+        if o in ("-h", "--help"):
             usage()
             sys.exit()
+        elif o in ("-i", "--init"):
+            init()
         elif o in ("-b", "--build"):
             build()
-        #elif o in ("-q", "--quick-start"):
-        #    quickstart()
         elif o in ("-s", "--serve"):
-            print(opts)
-            for opt, arg in opts:
-                if opt in ("-p","--PORT"):
-                    port = int(arg)
             serve_site(port)
-        else:
-            print( o, ": unhandled option" )
-            sys.exit(1)
+        elif o == "--themes":
+            list_themes()
+        elif o in ("-p", "--port"):
+            pass  # déjà traité
+
 
 if __name__ == '__main__':
     main()
-    

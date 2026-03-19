@@ -1,418 +1,360 @@
 #!/usr/bin/env python3
 """
-Générateur de site statique - Phase 1 Item 3
-Combine parser Markdown + système de templates
+Générateur de site statique SWAG
 """
 
-import markdown
+import json
 import re
-import os
 import shutil
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
+
 from .markdown_parser import MarkdownParser
 from .template_engine import TemplateEngine
+
+# Répertoire des assets SWAG (relatif à ce fichier)
+SWAG_ASSETS_DIR = Path(__file__).parent.parent.parent / 'assets'
 
 
 class StaticSiteGenerator:
     """Générateur de site statique principal"""
-    
-    def __init__(self, configini):
-        """
-        Initialise le générateur
-        
-        Args:
-            Structure de donnée issue d'un fichier de config.ini
-        """
-        self.content_dir = Path(configini["PATHS"]["content"] )
-        self.local_assets_dir = Path(configini["PATHS"]["local_assets"] )
-        self.assets_dir = Path(configini["PATHS"]["assets"] )
-        self.output_dir = Path(configini["PATHS"]["output"] )
-        
-        self.template_dir = self.local_assets_dir / configini["PATHS"]["template"]
-        self.static_data_dir = self.content_dir / configini["PATHS"]["data"]
-        
-        self.output_assets_dir = self.output_dir / configini["PATHS"]["assets"]
-        self.output_data_dir = self.output_dir / configini["PATHS"]["data"]
 
-        self.css_files = set()
-        jsfiles = configini["PATHS"]['utils_js'].split(' ')
-        self.js_files = set(jsfiles)
-        
-        # Initialiser les composants
+    def __init__(self, configini):
+        # Chemins du projet
+        self.content_dir = Path(configini['PATHS']['content'])
+        self.output_dir = Path(configini['PATHS']['output'])
+        self.output_assets_dir = self.output_dir / 'assets'
+        self.output_data_dir = self.output_dir / 'data'
+        self.static_data_dir = Path(configini.get('PATHS', 'data', fallback='data'))
+
+        # Thème
+        theme = configini.get('GENERAL', 'theme', fallback='default')
+        self.theme_dir = SWAG_ASSETS_DIR / 'themes' / theme
+        self.template_dir = self.theme_dir / 'templates'
+        self.theme_css_dir = self.theme_dir / 'css'
+        self.shared_css_dir = SWAG_ASSETS_DIR / 'css'
+        self.shared_js_dir = SWAG_ASSETS_DIR / 'js'
+
+        # Index JSON à générer automatiquement : { nom_section: fichier.json }
+        self.json_indexes = {}
+        if configini.has_section('JSON_INDEXES'):
+            for section_dir, json_file in configini['JSON_INDEXES'].items():
+                self.json_indexes[section_dir.strip()] = json_file.strip()
+
+        # Moteurs
         self.parser = MarkdownParser()
         self.template_engine = TemplateEngine(self.template_dir)
-        
-        # Métadonnées par défaut
-        self.default_metadata = {
-            'favicon': configini['GENERAL']['favicon'],
-            'tab': configini['GENERAL']['tab'],
-            'titre': configini['GENERAL']['titre'],
-            'soustitre': configini['GENERAL']['soustitre'],
-            'default_template': configini['GENERAL']['default_template'],
-            'default_css': configini['GENERAL']['default_css'],
-            'default_highlightcss': configini['GENERAL']['default_highlightcss'],
-            'date_generation': datetime.now().strftime('%d/%m/%Y à %H:%M'),
-            'univ': configini['LOGOS']['univ'],
-            'univimg': configini['LOGOS']['univimg'],
-            'univhref': configini['LOGOS']['univhref'],
-            'lab' :configini['LOGOS']['lab'],
-            'labimg': configini['LOGOS']['labimg'],
-            'labhref': configini['LOGOS']['labhref'],
-            'email': configini['CONTACT']['email'],
-            'telephone' :configini['CONTACT']['telephone'],
-            'adresse': configini['CONTACT']['adresse'],
-            'bureau': configini['CONTACT']['bureau']
+
+        # Métadonnées globales du site
+        self.site_metadata = {
+            'favicon':            configini.get('GENERAL', 'favicon',            fallback=''),
+            'tab':                configini.get('GENERAL', 'tab',                fallback=''),
+            'titre':              configini.get('GENERAL', 'titre',              fallback=''),
+            'soustitre':          configini.get('GENERAL', 'soustitre',          fallback=''),
+            'hal_id':             configini.get('GENERAL', 'hal_id',             fallback=''),
+            'default_highlightcss': configini.get('GENERAL', 'default_highlightcss', fallback='vs.css'),
+            'date_generation':    datetime.now().strftime('%d/%m/%Y à %H:%M'),
+            'univ':               configini.get('LOGOS',   'univ',               fallback=''),
+            'univimg':            configini.get('LOGOS',   'univimg',            fallback=''),
+            'univhref':           configini.get('LOGOS',   'univhref',           fallback=''),
+            'lab':                configini.get('LOGOS',   'lab',                fallback=''),
+            'labimg':             configini.get('LOGOS',   'labimg',             fallback=''),
+            'labhref':            configini.get('LOGOS',   'labhref',            fallback=''),
+            'email':              configini.get('CONTACT', 'email',              fallback=''),
+            'telephone':          configini.get('CONTACT', 'telephone',          fallback=''),
+            'adresse':            configini.get('CONTACT', 'adresse',            fallback=''),
+            'bureau':             configini.get('CONTACT', 'bureau',             fallback=''),
         }
-        
-        #on ajoute les css et js par default aux fichiers à copier
-        self.css_files.add(self.default_metadata['default_css'])
 
-        #on génère le menu à par des sous répertoires
-        self.default_metadata['menu'] = self.generate_menu()
-        self.default_metadata['footer'] = self.generate_footer()
-            
-    def generate_menu(self, capitalize = True):
+        self.site_metadata['menu'] = self._generate_menu()
+        self.site_metadata['footer'] = self._generate_footer()
+
+    # ------------------------------------------------------------------ #
+    # Front matter
+    # ------------------------------------------------------------------ #
+
+    def _extract_frontmatter(self, content):
         """
-        Génère le html pour le menu principal du site à partir des
-        dossiers contenant un fichier index.md
+        Extrait le front matter (---\\nclé: valeur\\n---) d'un fichier markdown.
 
-        Args:
-           capitalize: True-> Affiche le titre de la page référencé en majuscule
-                       False->Affiche exactement le nom du répertoire référencé
-        
         Returns:
-           str: le html du menu
+            tuple: (dict metadata, str remaining_content)
         """
-        html = '<ul><li><a href="/index.html">Home</a></li>'
-        subdirs = [p for p in self.content_dir.iterdir() if p.is_dir()]
-        
-        for d in subdirs[::-1]:
-            if list(d.glob('index.md')):
-                html+= '<li><a href="/{nom}/index.html">{titre}</a></li>'.format(nom=d.name, titre=d.name.capitalize() if capitalize else d.name)
-        html+='</ul>'
-        return html
+        if not content.startswith('---'):
+            return {}, content
 
-    def generate_footer(self):
-        """
-        Génère le html du footer des pages web
-        """
-        html = f"""<p>Powered by <a href="https://plmlab.math.cnrs.fr/melon359/swag"><b>SWAG</b></a></p>
-<p>MaJ {self.default_metadata['date_generation']}</p>
-        """
-        return html
-        
-    def extract_metadata(self, content):
-        """
-        Extrait les métadonnées du contenu markdown (front matter simple)
-        
-        Args:
-            content (str): Contenu du fichier markdown
-            
-        Returns:
-            tuple: (metadata_dict, remaining_content)
-        """
+        parts = content.split('---', 2)
+        if len(parts) < 3:
+            return {}, content
+
         metadata = {}
-        
-        # Chercher un front matter simple (pas YAML complet)
-        if content.startswith('---'):
-            parts = content.split('---', 2)
-            if len(parts) >= 3:
-                front_matter = parts[1].strip()
-                remaining_content = parts[2].strip()
-                
-                # Parser les lignes clé: valeur
-                for line in front_matter.split('\n'):
-                    line = line.strip()
-                    if ':' in line:
-                        key, value = line.split(':', 1)
-                        metadata[key.strip()] = value.strip()
-                        
-                return metadata, remaining_content
-            
-        # Pas de front matter trouvé
-        return metadata, content
-    
-    def process_file(self, input_file, output_file=None, template_name=None):
-        """
-        Traite un fichier markdown et génère le HTML
-        
-        Args:
-            input_file (str|Path): Fichier markdown source
-            output_file (str|Path): Fichier HTML de sortie (optionnel)
-            template_name (str): Template à utiliser (optionnel)
-            
-        Returns:
-            bool: True si succès, False sinon
-        """
-        input_path = Path(input_file)
+        for line in parts[1].strip().split('\n'):
+            line = line.strip()
+            if ':' in line:
+                key, value = line.split(':', 1)
+                metadata[key.strip()] = value.strip()
 
-        #On teste si les fichiers sources sont plus récents que les fichier destination
-        src, dest = input_file, str(input_path).replace(str(self.content_dir),str(self.output_dir)).replace(".md",".html")
-        source = Path(src)
-        destination = Path(dest)
-    
-          
-        # Si destination existe on compare les dates de mise à jour
-        if destination.exists():
-            # Comparer les dates de modification
-            source_mtime = source.stat().st_mtime
-            dest_mtime = destination.stat().st_mtime
-            if source_mtime <= dest_mtime:
-                print(f"✓ À jour  : {src} → {dest}")
-                return
-            
-        # Lire le fichier source
+        return metadata, parts[2].strip()
+
+    def _read_frontmatter_only(self, md_file):
+        """Lit uniquement le front matter d'un fichier markdown (sans parser le contenu)."""
         try:
-            with open(input_path, 'r', encoding='utf-8') as f:
-                raw_content = f.read()
-        except Exception as e:
-            print(f"Erreur lecture '{input_path}' : {e}")
-            return False
-        
-        # Extraire métadonnées et contenu
-        metadata, markdown_content = self.extract_metadata(raw_content)
+            content = Path(md_file).read_text(encoding='utf-8')
+            metadata, _ = self._extract_frontmatter(content)
+            return metadata
+        except Exception:
+            return {}
 
-        
-        # Si aucun template on utilise le template par default
-        if ('template' not  in metadata) or (not metadata['template']):
-            metadata['template'] = self.default_metadata['default_template']
-        
-        # Si aucun style css on utilise le style par défault
-        if ('css' not  in metadata) or (not metadata['css']):
-            metadata['css'] = self.default_metadata['default_css']
-        elif metadata['css']:
-            self.css_files.add(metadata['css'])
-        metadata['css'] = Path('/') / self.assets_dir / 'css' / metadata['css']
+    # ------------------------------------------------------------------ #
+    # Menu et footer
+    # ------------------------------------------------------------------ #
 
-        if 'js' in metadata and metadata['js']:
-            self.js_files.add(metadata['js'])
-            metadata['js'] = Path('/') / self.assets_dir / 'js' / metadata['js']
-            
-        # Fusionner avec métadonnées par défaut
-        variables = {**self.default_metadata, **metadata}
-        
-        # Utiliser le template spécifié ou celui des métadonnées
-        if template_name:
-            variables['template'] = template_name
-           
-        # Parser le markdown
-        parsed = self.parser.parse_content(markdown_content)
-        if not parsed:
-            print(f"Erreur parsing markdown pour '{input_path}'")
-            return False
-        
-        # Ajouter le contenu HTML aux variables
-        variables['contenu'] = parsed['html']
-        variables['toc'] = parsed['toc']
-
-
-        # Gestion des css pour l'affichage du code
-        if '<pre>' in parsed['html'] or '<code' in parsed['html']:
-            if ('highlightcss' not  in metadata) or (not metadata['highlightcss']):
-                metadata['highlightcss'] = self.default_metadata['default_highlightcss']
-            self.css_files.add(metadata['highlightcss'])
-            hl_path = Path('/') / self.assets_dir / 'css' / metadata['highlightcss']
-            variables['highlightcss']=f'<link rel="stylesheet" href="{hl_path}">\n'
-        else:
-            variables['highlightcss']=''
-        
-        # Générer le titre par défaut si manquant
-        if 'titre' not in variables:
-            variables['titre'] = input_path.stem.replace('_', ' ').replace('-', ' ').title()
-
-        # Rendre le template
-        html_output = self.template_engine.render_template(variables['template'], variables)
-        
-        if html_output is None:
-            print(f"Erreur rendu template pour '{input_path}'")
-            return False
-        
-        # Déterminer le fichier de sortie
-        
-        if output_file is None:
-            output_path = str(input_path).replace(str(self.content_dir),str(self.output_dir)).replace(".md",".html")
-            output_file = Path(output_path)
-        else:
-            output_file = Path(output_file)
-
-        # Créer le dossier de sortie si nécessaire
-        output_file.parent.mkdir(parents=True, exist_ok=True)
-        
-        # Écrire le fichier HTML
-        try:
-            with open(output_file, 'w', encoding='utf-8') as f:
-                f.write(html_output)
-            
-            print(f"✓ Généré : {input_path} → {output_file}")
-            return True
-            
-        except Exception as e:
-            print(f"Erreur écriture '{output_file}' : {e}")
-            return False
-
-    def find_css_file(self, base_path, css_file):
+    def _generate_menu(self):
         """
-        Cherche le fichier 'css' dans le répertoire 'path' puis
-        dans tous les sous répertoires.
-
-        Args:
-            base_path: répertoire pathlib
-            css_file :  str
-        Returns:
-            path: chemin vers le fichier, None sinon
-        """
-        
-        direct_file = base_path / css_file
-        if direct_file.is_file():
-            return direct_file
-
-        # Recherche récursive dans les sous-dossiers
-        for path in base_path.rglob(css_file):
-            if path.is_file():
-                return path
-
-        return None
-
-
-    def copy_if_newer(self,source, destination):
-        """
-        Copie un fichier seulement s'il est plus récent que la destination
-        
-        Returns:
-            bool: True si copie effectuée, False sinon
-        """
-        source = Path(source)
-        destination = Path(destination)
-    
-        # Si source n'existe pas
-        if not source.exists():
-            return False
-    
-        # Si destination n'existe pas, toujours copier
-        if not destination.exists():
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, destination)  # copy2 préserve les métadonnées
-            return True
-    
-        # Comparer les dates de modification
-        source_mtime = source.stat().st_mtime
-        dest_mtime = destination.stat().st_mtime
-    
-        if source_mtime > dest_mtime:
-            shutil.copy2(source, destination)
-            return True
-        
-        return False
-    
-    def copy_static_data(self):
-        """
-        Copie l'ensemble des fichiers statiques dans les
-        répertoires appropriés (css, json, js et tout le répertoire
-        des données du sites)
-        
-        Returns:
-            int: Nombre de fichiers traités avec succès
-
-        """
-
-        self.output_assets_dir.mkdir(parents=True, exist_ok=True)
-        
-        print(' = Copie des données du site = ')
-        if 'favicon' in self.default_metadata:
-            try:
-                copie = self.copy_if_newer(self.default_metadata['favicon'], self.output_dir )
-            except FileNotFoundError:
-                print(f"X fichier {self.default_metadata['favicon']} introuvable")
-            else:
-                if copie:
-                    print(f"✓ Copié  : {self.default_metadata['favicon']}")
-                else:
-                    print(f"✓ À jour  : {self.default_metadata['favicon']}")
-        
-        # copie des css
-        css_path = Path(self.output_assets_dir /'css')
-        css_path.mkdir(parents=True, exist_ok=True)
-        for css in self.css_files:
-            if not (css_file_path := self.find_css_file(self.local_assets_dir /'css', css)):
-                continue            
-            try:
-                dest = self.output_assets_dir/'css'/css
-                copie = self.copy_if_newer(css_file_path,  dest)
-            except FileNotFoundError:
-                print(f"X fichier {css} introuvable")
-            else:
-                if copie:
-                    print(f"✓ Copié  : {dest}")
-                else:
-                    print(f"✓ À jour  : {dest}")
-            
-        # copie du js par défaut
-        js_path = Path(self.output_assets_dir /'js')
-        js_path.mkdir(parents=True, exist_ok=True)
-        
-        for js in self.js_files:
-            try:
-                dest = self.output_assets_dir /'js'/js
-                copie = self.copy_if_newer(self.local_assets_dir / 'js'/js, self.output_assets_dir /'js'/js)
-            except FileNotFoundError:
-                print(f"\u2717 fichier <{js}> introuvable")
-            else:
-                if copie:
-                    print(f"✓ Copié  : {dest}")
-                else:
-                    print(f"✓ À jour  : {dest}")
-
-            
-        # copie des données statiques du site web
-        
-        if self.static_data_dir.exists():
-            for f in self.static_data_dir.glob('**/*'):
-                if f.is_file():
-                    if f.name[-1] == '~':
-                        continue
-                    file_path = Path(str(f.parent).replace(str(self.static_data_dir),
-                                                      str(self.output_data_dir)))
-                    file_path.mkdir(parents=True, exist_ok=True)
-                    copie = self.copy_if_newer(f, file_path / f.name)
-                    if copie:
-                        print(f"✓ Copié  : {file_path / f.name}")
-                    else:
-                        print(f"✓ À jour  : {file_path / f.name}")
-                    
-    def build(self):
-        """
-        Génère l'intégralité du site
-        
-        Returns:
-            int: Nombre de fichiers traités avec succès
+        Génère le HTML du menu à partir des sous-dossiers contenant un index.md.
+        L'ordre est déterminé par le champ `menu_order` du front matter de l'index.md
+        (défaut 999, tri alphabétique en cas d'égalité).
         """
         if not self.content_dir.exists():
-            print(f"Erreur : Dossier content '{self.content_dir}' inexistant")
-            return 0
-        
-        print(f"=== Génération du site statique ===")
-        print(f"Source : {self.content_dir}")
-        print(f"Templates : {self.template_dir}")
-        print(f"Sortie : {self.output_dir}")
-        
-        success_count = 0
+            return '<ul><li><a href="/index.html">Home</a></li></ul>'
 
-        print()
-        print(' = Traitement des fichiers markdown = ')
-        # Traiter tous les fichiers .md
-        for md_file in self.content_dir.glob('**/*.md'):
+        items = []
+        for d in self.content_dir.iterdir():
+            if not d.is_dir():
+                continue
+            index_md = d / 'index.md'
+            if not index_md.exists():
+                continue
+            meta = self._read_frontmatter_only(index_md)
+            label = meta.get('titre', d.name.capitalize())
+            order = int(meta.get('menu_order', 999))
+            items.append((order, d.name, label))
+
+        items.sort(key=lambda x: (x[0], x[1]))
+
+        html = '<ul><li><a href="/index.html">Home</a></li>'
+        for _, name, label in items:
+            html += f'<li><a href="/{name}/index.html">{label}</a></li>'
+        html += '</ul>'
+        return html
+
+    def _generate_footer(self):
+        """Génère le HTML du footer."""
+        return (
+            '<p>Powered by <a href="https://plmlab.math.cnrs.fr/melon359/swag"><b>SWAG</b></a></p>\n'
+            f'<p>MaJ {self.site_metadata["date_generation"]}</p>'
+        )
+
+    # ------------------------------------------------------------------ #
+    # Copie des assets statiques
+    # ------------------------------------------------------------------ #
+
+    def _copy_if_newer(self, source, destination):
+        """Copie source → destination seulement si source est plus récent."""
+        source, destination = Path(source), Path(destination)
+        if not source.exists():
+            return False
+        if not destination.exists():
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+            return True
+        if source.stat().st_mtime > destination.stat().st_mtime:
+            shutil.copy2(source, destination)
+            return True
+        return False
+
+    def _copy_static_assets(self):
+        """Copie les assets statiques : CSS du thème, JS partagé, données du site."""
+        print('\n=== Copie des assets ===')
+
+        # CSS du thème → output/assets/css/style.css
+        theme_css = self.theme_css_dir / 'style.css'
+        if theme_css.exists():
+            dest = self.output_assets_dir / 'css' / 'style.css'
+            copied = self._copy_if_newer(theme_css, dest)
+            print(f'{"✓ Copié" if copied else "✓ À jour"}  : CSS thème ({self.theme_dir.name}) → {dest}')
+        else:
+            print(f'⚠ CSS du thème introuvable : {theme_css}')
+
+        # CSS de coloration syntaxique (tous les fichiers du dossier codehighlight/)
+        hl_dir = self.shared_css_dir / 'codehighlight'
+        if hl_dir.exists():
+            for css_file in hl_dir.glob('*.css'):
+                dest = self.output_assets_dir / 'css' / css_file.name
+                copied = self._copy_if_newer(css_file, dest)
+                if copied:
+                    print(f'✓ Copié  : {css_file.name}')
+
+        # Tous les JS partagés → output/assets/js/
+        if self.shared_js_dir.exists():
+            for js_file in self.shared_js_dir.glob('*.js'):
+                dest = self.output_assets_dir / 'js' / js_file.name
+                copied = self._copy_if_newer(js_file, dest)
+                if copied:
+                    print(f'✓ Copié  : {js_file.name}')
+
+        # Favicon à la racine de output/
+        favicon = self.site_metadata.get('favicon', '')
+        if favicon:
+            fav_path = Path(favicon)
+            if fav_path.exists():
+                dest = self.output_dir / fav_path.name
+                copied = self._copy_if_newer(fav_path, dest)
+                if copied:
+                    print(f'✓ Copié  : favicon')
+
+        # Données statiques du site (images, PDFs, etc.)
+        if self.static_data_dir.exists():
+            for f in self.static_data_dir.glob('**/*'):
+                if f.is_file() and not f.name.endswith('~'):
+                    rel = f.relative_to(self.static_data_dir)
+                    dest = self.output_data_dir / rel
+                    copied = self._copy_if_newer(f, dest)
+                    if copied:
+                        print(f'✓ Copié  : data/{rel}')
+
+    # ------------------------------------------------------------------ #
+    # Génération automatique des index JSON
+    # ------------------------------------------------------------------ #
+
+    def _generate_json_indexes(self):
+        """
+        Génère automatiquement les fichiers JSON d'index depuis les front matters.
+
+        Pour chaque section configurée dans [JSON_INDEXES], scanne les fichiers .md
+        (hors index.md), extrait le front matter et ajoute un champ 'url' calculé.
+        """
+        if not self.json_indexes:
+            return
+
+        print('\n=== Génération des index JSON ===')
+        json_dir = self.output_data_dir / 'json'
+        json_dir.mkdir(parents=True, exist_ok=True)
+
+        for section_name, json_filename in self.json_indexes.items():
+            section_dir = self.content_dir / section_name
+            if not section_dir.exists():
+                print(f'⚠ Section introuvable : {section_dir}')
+                continue
+
+            items = []
+            for md_file in sorted(section_dir.glob('*.md')):
+                if md_file.name == 'index.md':
+                    continue
+                meta = self._read_frontmatter_only(md_file)
+                if not meta:
+                    continue
+                item = dict(meta)
+                item['url'] = md_file.stem + '.html'
+                items.append(item)
+
+            output_path = json_dir / json_filename
+            with open(output_path, 'w', encoding='utf-8') as f:
+                json.dump(items, f, ensure_ascii=False, indent=2)
+            print(f'✓ {json_filename} généré ({len(items)} entrées)')
+
+    # ------------------------------------------------------------------ #
+    # Traitement des pages markdown
+    # ------------------------------------------------------------------ #
+
+    def process_file(self, input_file):
+        """
+        Traite un fichier markdown et génère le HTML correspondant.
+
+        Returns:
+            bool: True si le fichier a été traité (ou était à jour), False en cas d'erreur.
+        """
+        input_path = Path(input_file)
+        output_path = Path(
+            str(input_path)
+            .replace(str(self.content_dir), str(self.output_dir))
+            .replace('.md', '.html')
+        )
+
+        # Build incrémental : skip si la destination est plus récente que la source
+        if output_path.exists():
+            if input_path.stat().st_mtime <= output_path.stat().st_mtime:
+                print(f'✓ À jour  : {input_path.relative_to(self.content_dir)}')
+                return True
+
+        try:
+            raw_content = input_path.read_text(encoding='utf-8')
+        except Exception as e:
+            print(f'✗ Erreur lecture {input_path}: {e}')
+            return False
+
+        metadata, markdown_content = self._extract_frontmatter(raw_content)
+
+        # Template
+        template_name = metadata.get('template') or 'default.html'
+
+        # Parsing markdown
+        parsed = self.parser.parse_content(markdown_content)
+        if not parsed:
+            print(f'✗ Erreur parsing markdown : {input_path}')
+            return False
+
+        # CSS de coloration syntaxique (seulement si du code est présent)
+        highlight_tag = ''
+        if '<pre>' in parsed['html'] or '<code' in parsed['html']:
+            hl_css = metadata.get('highlightcss') or self.site_metadata['default_highlightcss']
+            highlight_tag = f'<link rel="stylesheet" href="/assets/css/{hl_css}">'
+
+        # JS de la page
+        js_path = ''
+        js_file = metadata.get('js', '').strip()
+        if js_file:
+            js_path = f'/assets/js/{js_file}'
+
+        # Assemblage des variables : site + page (la page écrase le site en cas de conflit)
+        variables = {
+            **self.site_metadata,
+            **metadata,
+            'css':          '/assets/css/style.css',
+            'js':           js_path,
+            'highlightcss': highlight_tag,
+            'content':      parsed['html'],
+            'contenu':      parsed['html'],   # alias pour les templates existants
+            'toc':          parsed['toc'],
+        }
+
+        html_output = self.template_engine.render_template(template_name, variables)
+        if html_output is None:
+            print(f'✗ Erreur rendu template pour {input_path}')
+            return False
+
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(html_output, encoding='utf-8')
+        print(f'✓ Généré  : {input_path.relative_to(self.content_dir)} → {output_path.relative_to(self.output_dir)}')
+        return True
+
+    # ------------------------------------------------------------------ #
+    # Build principal
+    # ------------------------------------------------------------------ #
+
+    def build(self):
+        """Génère l'intégralité du site."""
+        if not self.content_dir.exists():
+            print(f'✗ Dossier content introuvable : {self.content_dir}')
+            return 0
+
+        print(f'=== Génération du site SWAG ===')
+        print(f'Source  : {self.content_dir}')
+        print(f'Thème   : {self.theme_dir.name}')
+        print(f'Sortie  : {self.output_dir}')
+
+        self._copy_static_assets()
+        self._generate_json_indexes()
+
+        print('\n=== Traitement des pages markdown ===')
+        success_count = 0
+        for md_file in sorted(self.content_dir.glob('**/*.md')):
             if self.process_file(md_file):
                 success_count += 1
-                
-        self.copy_static_data()
-        
-        print(f"\n=== Génération terminée ===")
-        print(f"Fichiers mis à jour : {success_count}")
-        
+
+        print(f'\n=== Terminé : {success_count} fichiers traités ===')
         return success_count
 
 
-    
 if __name__ == '__main__':
     pass
