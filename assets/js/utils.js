@@ -11,41 +11,48 @@ export function parseDate(dateStr) {
 // Gestion des publications HAL
 ///////////////////////////
 
-// Ordre d'affichage et libellés des types de documents HAL
-export const TYPE_ORDER = ['ART', 'COMM', 'PROCEEDINGS', 'COUV', 'CHAP', 'BOOK', 'THESE', 'HDR', 'REPORT', 'OTHER'];
+// Normalisation : ramène les variantes vers un type canonique
+function normalizeType(type) {
+    const aliases = {
+        'PROCEEDINGS':  'COMM',
+        'INPROCEEDINGS':'COMM',
+        'INCOLLECTION': 'COMM',
+        'COUV':         'COMM',
+    };
+    return aliases[type] || type || 'OTHER';
+}
+
+// Ordre d'affichage et libellés des types canoniques
+export const TYPE_ORDER = ['ART', 'COMM', 'CHAP', 'BOOK', 'THESE', 'HDR', 'REPORT', 'OTHER'];
 
 const TYPE_LABELS = {
-    ART:         'Articles de revue',
-    COMM:        'Communications en conférence',
-    PROCEEDINGS: 'Actes de conférence',
-    COUV:        'Ouvrages collectifs',
-    CHAP:        "Chapitres d'ouvrage",
-    BOOK:        'Ouvrages',
-    THESE:       'Thèses',
-    HDR:         'Habilitations à diriger des recherches',
-    REPORT:      'Rapports',
-    OTHER:       'Autres',
+    ART:    'Articles de revue',
+    COMM:   'Communications en conférence',
+    CHAP:   "Chapitres d'ouvrage",
+    BOOK:   'Ouvrages',
+    THESE:  'Thèses',
+    HDR:    'Habilitations à diriger des recherches',
+    REPORT: 'Rapports',
+    OTHER:  'Autres',
 };
 
-// Traduction courte des types (pour les badges)
+// Traduction courte pour les badges (après normalisation)
 export function traduireType(type) {
     const map = {
-        "ART":        "Article",
-        "PROCEEDINGS":"Actes",
-        "COMM":       "Conférence",
-        "THESE":      "Thèse",
-        "HDR":        "Habilitation",
-        "REPORT":     "Rapport",
-        "BOOK":       "Ouvrage",
-        "CHAP":       "Chapitre",
-        "COUV":       "Ouvrage collectif",
-        "OTHER":      "Autre",
+        ART:    'Article',
+        COMM:   'Conférence',
+        CHAP:   'Chapitre',
+        BOOK:   'Ouvrage',
+        THESE:  'Thèse',
+        HDR:    'Habilitation',
+        REPORT: 'Rapport',
+        OTHER:  'Autre',
     };
-    return map[type] || type;
+    return map[normalizeType(type)] || type;
 }
 
 export function getTypeBadgeClass(type) {
-    return `type-${type.toLowerCase()}`;
+    return `type-${normalizeType(type).toLowerCase()}`;
 }
 
 // Récupère la liste des publications depuis l'API HAL, triées par date décroissante
@@ -79,7 +86,7 @@ function _buildPubList(publications, container, thumbnail = true) {
         const authors    = pub.authFullName_s?.join(', ') || 'Auteur inconnu';
         const year       = pub.producedDate_tdate?.substring(0, 4) || '';
         const citationref= pub.citationRef_s || '';
-        const doctype    = pub.docType_s || 'OTHER';
+        const doctype    = normalizeType(pub.docType_s);
         const badgeClass = getTypeBadgeClass(doctype);
         const typeTraduit= traduireType(doctype);
         const url        = pub.uri_s || `https://hal.archives-ouvertes.fr/${pub.docid}`;
@@ -120,10 +127,10 @@ export function renderPublications(publications, container, mode = 'date', thumb
         _buildPubList(publications, container, thumbnail);
         return;
     }
-    // Groupement par type
+    // Groupement par type (normalisé)
     const groups = {};
     publications.forEach(pub => {
-        const type = pub.docType_s || 'OTHER';
+        const type = normalizeType(pub.docType_s);
         (groups[type] = groups[type] || []).push(pub);
     });
     TYPE_ORDER.forEach(type => {

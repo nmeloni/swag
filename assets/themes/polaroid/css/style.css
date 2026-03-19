@@ -101,9 +101,11 @@ main.content {
 }
 
 /* ── Cards (polaroid style) ── */
-.card {
+/* Sur l'accueil : chaque .card est une photo épinglée */
+/* Sur les autres pages : main.content lui-même devient la carte */
+.card,
+main.content:not(:has(.card)) {
   background: var(--surface);
-  /* Polaroid frame: thick bottom border = caption area */
   padding: 1.2rem 1.2rem 3rem;
   box-shadow:
     0 2px 4px rgba(0,0,0,0.15),
@@ -113,7 +115,8 @@ main.content {
 }
 
 /* Tape strip across top */
-.card::before {
+.card::before,
+main.content:not(:has(.card))::before {
   content: '';
   position: absolute;
   top: -12px;
@@ -258,7 +261,14 @@ tr:nth-child(even) td { background: rgba(196,147,74,0.06); }
 .contact ul li:last-child { border-bottom: none; }
 
 /* ── HAL publications ── */
-#publiHAL { font-size: 0.9rem; }
+/* Zone publications : carte blanche sur le fond liège */
+#publiHAL {
+  font-size: 0.9rem;
+  background: var(--surface);
+  padding: 1rem 1.2rem 1.2rem;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  margin-bottom: 0;
+}
 
 #publiHAL .pub-item {
   padding: 0.5rem 0;
@@ -266,6 +276,10 @@ tr:nth-child(even) td { background: rgba(196,147,74,0.06); }
 }
 
 #publiHAL .pub-item:last-child { border-bottom: none; }
+
+.pub-group-title {
+  color: var(--text-muted);
+}
 
 /* ── Logos ── */
 .logos {

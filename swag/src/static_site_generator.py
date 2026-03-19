@@ -167,12 +167,17 @@ class StaticSiteGenerator:
         """Copie les assets statiques : CSS du thème, JS partagé, données du site."""
         print('\n=== Copie des assets ===')
 
-        # CSS du thème → output/assets/css/style.css
-        theme_css = self.theme_css_dir / 'style.css'
+        # CSS du thème + shared.css → output/assets/css/style.css
+        theme_css  = self.theme_css_dir / 'style.css'
+        shared_css = self.shared_css_dir / 'shared.css'
+        dest = self.output_assets_dir / 'css' / 'style.css'
         if theme_css.exists():
-            dest = self.output_assets_dir / 'css' / 'style.css'
-            copied = self._copy_if_newer(theme_css, dest)
-            print(f'{"✓ Copié" if copied else "✓ À jour"}  : CSS thème ({self.theme_dir.name}) → {dest}')
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            content = theme_css.read_text(encoding='utf-8')
+            if shared_css.exists():
+                content += '\n' + shared_css.read_text(encoding='utf-8')
+            dest.write_text(content, encoding='utf-8')
+            print(f'✓ Généré  : CSS thème ({self.theme_dir.name}) + shared.css → {dest}')
         else:
             print(f'⚠ CSS du thème introuvable : {theme_css}')
 
