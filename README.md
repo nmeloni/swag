@@ -465,6 +465,12 @@ scp -r output/* user@serveur:/var/www/html/
 
 ---
 
+## Crédits
+
+Ce projet a été développé avec l'assistance de [Claude](https://claude.ai) (Anthropic), qui est intervenu sur : l'implémentation de la commande `--quickstart`, la création des thèmes (`blueprint`, `magazine`, `polaroid`, `retro`, `ibm`, `dos`, et plusieurs autres), l'intégration HAL avec tri par date/type, et la rédaction de ce README.
+
+---
+
 ## Licence
 
 SWAG est distribué sous licence libre — voir le fichier [COPYING](COPYING).
