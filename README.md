@@ -275,52 +275,116 @@ Chaque page peut surcharger le thème global avec `highlightcss: monokai.css` da
 
 Pour changer de thème : `theme: nom_du_theme` dans `config.ini`.
 
-### Modernes et polyvalents
-
-| `default` | `minimal` | `nordic` |
-|:---:|:---:|:---:|
-| ![default](docs/themes/default.png) | ![minimal](docs/themes/minimal.png) | ![nordic](docs/themes/nordic.png) |
-| Inter, bleu ardoise, épuré | Georgia serif, sobre | Outfit, scandinave, très aéré |
-
-| `slate` | `dark` | |
-|:---:|:---:|:---:|
-| ![slate](docs/themes/slate.png) | ![dark](docs/themes/dark.png) | |
-| Inter, violet/gris, style Notion | Fira Code, fond noir, GitHub Dark | |
-
-### Colorés et chaleureux
-
-| `coral` | `sunset` | `ocean` |
-|:---:|:---:|:---:|
-| ![coral](docs/themes/coral.png) | ![sunset](docs/themes/sunset.png) | ![ocean](docs/themes/ocean.png) |
-| Poppins, rose→violet, dynamique | Nunito, terracotta, tons chauds | Nunito, dégradé bleu marin |
-
-| `forest` | | |
-|:---:|:---:|:---:|
-| ![forest](docs/themes/forest.png) | | |
-| Lato, vert forêt, naturel | | |
-
-### Classiques et typographiques
-
-| `vintage` | `paper` | `newspaper` |
-|:---:|:---:|:---:|
-| ![vintage](docs/themes/vintage.png) | ![paper](docs/themes/paper.png) | ![newspaper](docs/themes/newspaper.png) |
-| Playfair Display, crème/bordeaux | Libre Baskerville, journal académique | Playfair Display, presse écrite |
-
-### Technique et monospace
-
-| `mono` | `retro` | |
-|:---:|:---:|:---:|
-| ![mono](docs/themes/mono.png) | ![retro](docs/themes/retro.png) | |
-| JetBrains Mono, fond clair, prompt `>` | VT323, phosphore vert, CRT | |
-
-### Thème institutionnel
-
-| `utln` |
-|:---:|
-| ![utln](docs/themes/utln.png) |
-| Thème Université de Toulon — bandeau image, palette bleue UTLN |
-
 > Les captures d'écran sont à placer dans `docs/themes/<nom_du_theme>.png`.
+
+<table>
+
+<tr><td colspan="3" align="center"><strong>── Modernes et polyvalents ──</strong></td></tr>
+<tr>
+  <td width="33%" align="center">
+    <img src="docs/themes/default.png" width="100%"><br>
+    <code>default</code><br>
+    <sub>Inter, bleu ardoise, épuré</sub>
+  </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/minimal.png" width="100%"><br>
+    <code>minimal</code><br>
+    <sub>Georgia serif, sobre</sub>
+  </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/nordic.png" width="100%"><br>
+    <code>nordic</code><br>
+    <sub>Outfit, scandinave, très aéré</sub>
+  </td>
+</tr>
+<tr>
+  <td width="33%" align="center">
+    <img src="docs/themes/slate.png" width="100%"><br>
+    <code>slate</code><br>
+    <sub>Inter, violet/gris, style Notion</sub>
+  </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/dark.png" width="100%"><br>
+    <code>dark</code><br>
+    <sub>Fira Code, fond noir, GitHub Dark</sub>
+  </td>
+  <td width="33%"></td>
+</tr>
+
+<tr><td colspan="3" align="center"><strong>── Colorés et chaleureux ──</strong></td></tr>
+<tr>
+  <td width="33%" align="center">
+    <img src="docs/themes/coral.png" width="100%"><br>
+    <code>coral</code><br>
+    <sub>Poppins, rose→violet, dynamique</sub>
+  </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/sunset.png" width="100%"><br>
+    <code>sunset</code><br>
+    <sub>Nunito, terracotta, tons chauds</sub>
+  </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/ocean.png" width="100%"><br>
+    <code>ocean</code><br>
+    <sub>Nunito, dégradé bleu marin</sub>
+  </td>
+</tr>
+<tr>
+  <td width="33%" align="center">
+    <img src="docs/themes/forest.png" width="100%"><br>
+    <code>forest</code><br>
+    <sub>Lato, vert forêt, naturel</sub>
+  </td>
+  <td width="33%"></td>
+  <td width="33%"></td>
+</tr>
+
+<tr><td colspan="3" align="center"><strong>── Classiques et typographiques ──</strong></td></tr>
+<tr>
+  <td width="33%" align="center">
+    <img src="docs/themes/vintage.png" width="100%"><br>
+    <code>vintage</code><br>
+    <sub>Playfair Display, crème/bordeaux</sub>
+  </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/paper.png" width="100%"><br>
+    <code>paper</code><br>
+    <sub>Libre Baskerville, journal académique</sub>
+  </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/newspaper.png" width="100%"><br>
+    <code>newspaper</code><br>
+    <sub>Playfair Display, presse écrite</sub>
+  </td>
+</tr>
+
+<tr><td colspan="3" align="center"><strong>── Technique et monospace ──</strong></td></tr>
+<tr>
+  <td width="33%" align="center">
+    <img src="docs/themes/mono.png" width="100%"><br>
+    <code>mono</code><br>
+    <sub>JetBrains Mono, fond clair, prompt <code>&gt;</code></sub>
+  </td>
+  <td width="33%" align="center">
+    <img src="docs/themes/retro.png" width="100%"><br>
+    <code>retro</code><br>
+    <sub>VT323, phosphore vert, CRT</sub>
+  </td>
+  <td width="33%"></td>
+</tr>
+
+<tr><td colspan="3" align="center"><strong>── Thème institutionnel ──</strong></td></tr>
+<tr>
+  <td width="33%" align="center">
+    <img src="docs/themes/utln.png" width="100%"><br>
+    <code>utln</code><br>
+    <sub>Bandeau image, palette bleue UTLN</sub>
+  </td>
+  <td width="33%"></td>
+  <td width="33%"></td>
+</tr>
+
+</table>
 
 ---
 
