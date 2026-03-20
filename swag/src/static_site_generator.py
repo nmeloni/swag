@@ -19,13 +19,19 @@ SWAG_ASSETS_DIR = Path(__file__).parent.parent.parent / 'assets'
 class StaticSiteGenerator:
     """Générateur de site statique principal"""
 
-    def __init__(self, configini):
+    def __init__(self, configini, base_path='', data_output_dir=None,
+                 alt_base_path=None, skip_data=False):
         # Chemins du projet
         self.content_dir = Path(configini['PATHS']['content'])
         self.output_dir = Path(configini['PATHS']['output'])
         self.output_assets_dir = self.output_dir / 'assets'
-        self.output_data_dir = self.output_dir / 'data'
+        self.output_data_dir = Path(data_output_dir) if data_output_dir else self.output_dir / 'data'
         self.static_data_dir = Path(configini.get('PATHS', 'data', fallback='data'))
+
+        # Mode dual-thème
+        self.base_path = base_path        # ex: '/v1' ou ''
+        self.alt_base_path = alt_base_path  # ex: '/v2' ou None
+        self.skip_data = skip_data
 
         # Thème
         theme = configini.get('GENERAL', 'theme', fallback='default')
@@ -116,7 +122,7 @@ class StaticSiteGenerator:
         (défaut 999, tri alphabétique en cas d'égalité).
         """
         if not self.content_dir.exists():
-            return '<ul><li><a href="/index.html">Home</a></li></ul>'
+            return f'<ul><li><a href="{self.base_path}/index.html">Home</a></li></ul>'
 
         items = []
         for d in self.content_dir.iterdir():
@@ -132,9 +138,9 @@ class StaticSiteGenerator:
 
         items.sort(key=lambda x: (x[0], x[1]))
 
-        html = '<ul><li><a href="/index.html">Home</a></li>'
+        html = f'<ul><li><a href="{self.base_path}/index.html">Home</a></li>'
         for _, name, label in items:
-            html += f'<li><a href="/{name}/index.html">{label}</a></li>'
+            html += f'<li><a href="{self.base_path}/{name}/index.html">{label}</a></li>'
         html += '</ul>'
         return html
 
@@ -209,7 +215,9 @@ class StaticSiteGenerator:
                     print(f'✓ Copié  : favicon')
 
         # Données statiques du site (images, PDFs, etc.)
-        if self.static_data_dir.exists():
+        if self.skip_data:
+            print('⤼ Données statiques : ignorées (déjà copiées)')
+        elif self.static_data_dir.exists():
             for f in self.static_data_dir.glob('**/*'):
                 if f.is_file() and not f.name.endswith('~'):
                     rel = f.relative_to(self.static_data_dir)
@@ -257,6 +265,24 @@ class StaticSiteGenerator:
             with open(output_path, 'w', encoding='utf-8') as f:
                 json.dump(items, f, ensure_ascii=False, indent=2)
             print(f'✓ {json_filename} généré ({len(items)} entrées)')
+
+    # ------------------------------------------------------------------ #
+    # Bouton de changement de thème (mode dual-thème)
+    # ------------------------------------------------------------------ #
+
+    def _render_switcher(self):
+        """Génère le bouton flottant de changement de thème."""
+        from_path = self.base_path
+        to_path = self.alt_base_path
+        return (
+            f'<div id="swag-theme-switcher">'
+            f'<button onclick="(function(){{'
+            f'var p=window.location.pathname;'
+            f'localStorage.setItem(\'swag_theme\',\'{to_path.lstrip("/")}\');'
+            f'window.location.href=p.replace(\'{from_path}/\',\'{to_path}/\');'
+            f'}})()">⬡</button>'
+            f'</div>'
+        )
 
     # ------------------------------------------------------------------ #
     # Traitement des pages markdown
@@ -309,13 +335,13 @@ class StaticSiteGenerator:
         js_path = ''
         js_file = metadata.get('js', '').strip()
         if js_file:
-            js_path = f'/assets/js/{js_file}'
+            js_path = f'{self.base_path}/assets/js/{js_file}'
 
         # Assemblage des variables : site + page (la page écrase le site en cas de conflit)
         variables = {
             **self.site_metadata,
             **metadata,
-            'css':          '/assets/css/style.css',
+            'css':          f'{self.base_path}/assets/css/style.css',
             'js':           js_path,
             'highlightcss': highlight_tag,
             'content':      parsed['html'],
@@ -327,6 +353,9 @@ class StaticSiteGenerator:
         if html_output is None:
             print(f'✗ Erreur rendu template pour {input_path}')
             return False
+
+        if self.alt_base_path:
+            html_output = html_output.replace('</body>', self._render_switcher() + '\n</body>', 1)
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(html_output, encoding='utf-8')

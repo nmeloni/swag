@@ -179,3 +179,31 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
+
+/* ── Bouton de changement de thème (mode dual-thème) ── */
+#swag-theme-switcher {
+    position: fixed;
+    bottom: 1.2rem;
+    right: 1.2rem;
+    z-index: 9999;
+}
+
+#swag-theme-switcher button {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    background: none;
+    color: inherit;
+    font-size: 1.1rem;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.2s, transform 0.2s;
+    line-height: 1;
+    padding: 0;
+}
+
+#swag-theme-switcher button:hover {
+    opacity: 1;
+    transform: rotate(180deg);
+}
