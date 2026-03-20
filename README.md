@@ -10,7 +10,8 @@ Un fichier Markdown → une page HTML. Un dossier → un site complet.
 
 - **Conversion Markdown → HTML** avec extensions (tableaux, code, notes de bas de page)
 - **Coloration syntaxique** du code via [Pygments](https://pygments.org/)
-- **15 thèmes visuels** prêts à l'emploi, facilement interchangeables
+- **20 thèmes visuels** prêts à l'emploi, facilement interchangeables
+- **Mode dual-thème** : générez deux versions du site et basculez de l'une à l'autre via un bouton flottant
 - **Génération automatique des index JSON** à partir du front matter (blog, cours, logiciels)
 - **Intégration HAL** : les publications récentes sont chargées automatiquement via l'API HAL
 - **Initialisation interactive** (`swag --quickstart`) pour créer un projet complet en quelques secondes
@@ -126,6 +127,23 @@ mon-site/
 └── output/                 ← site généré (déployez ce dossier)
 ```
 
+En mode dual-thème (avec `theme_alt` défini), la structure de `output/` devient :
+
+```
+output/
+├── index.html          ← redirige automatiquement selon la préférence stockée
+├── v1/                 ← site complet avec le thème principal
+│   ├── index.html
+│   ├── blog/
+│   └── assets/
+├── v2/                 ← site complet avec le thème alternatif
+│   ├── index.html
+│   ├── blog/
+│   └── assets/
+└── data/               ← images, PDFs — une seule copie partagée entre v1 et v2
+    └── img/
+```
+
 ---
 
 ## Configuration (`config.ini`)
@@ -137,7 +155,8 @@ titre: Prénom Nom            # nom affiché dans le header
 soustitre: Maître de conférences, Mon université
 auteur: Prénom Nom
 favicon: favicon.ico
-theme: default               # nom du thème (voir liste ci-dessous)
+theme: default               # nom du thème principal (voir liste ci-dessous)
+theme_alt:                   # thème alternatif (optionnel — active le mode dual-thème)
 default_highlightcss: vs.css # thème de coloration syntaxique
 hal_id: dupont-marie         # identifiant HAL (laisser vide si aucun)
 
@@ -268,6 +287,41 @@ Le champ `default_highlightcss` dans `config.ini` définit le thème Pygments gl
 | `solarized.css` | Solarized |
 
 Chaque page peut surcharger le thème global avec `highlightcss: monokai.css` dans son front matter.
+
+---
+
+## Mode dual-thème
+
+SWAG peut générer deux versions visuellement distinctes du même site et les relier par un bouton de bascule.
+
+### Activation
+
+Ajoutez `theme_alt` dans `config.ini` :
+
+```ini
+[GENERAL]
+theme: default
+theme_alt: dos
+```
+
+`swag --build` génère alors :
+
+- `output/v1/` — site avec le thème principal (`default`)
+- `output/v2/` — site avec le thème alternatif (`dos`)
+- `output/data/` — images et PDFs partagés (une seule copie)
+- `output/index.html` — page de redirection qui envoie le visiteur vers sa version préférée
+
+### Fonctionnement
+
+Un bouton flottant `⬡` apparaît en bas à droite de chaque page. Il bascule vers la même page dans l'autre version et retient la préférence dans `localStorage`.
+
+Lors de la première visite, `output/index.html` redirige automatiquement vers `v1/`. Les visites suivantes respectent le choix de l'utilisateur.
+
+### Déploiement
+
+Déployez le contenu de `output/` normalement — aucune configuration serveur particulière n'est requise.
+
+> **Note :** sans `theme_alt`, le comportement est identique à avant : le site est généré directement dans `output/` (aucune régression).
 
 ---
 
@@ -467,7 +521,7 @@ scp -r output/* user@serveur:/var/www/html/
 
 ## Crédits
 
-Ce projet a été développé avec l'assistance de [Claude](https://claude.ai) (Anthropic), qui est intervenu sur : l'implémentation de la commande `--quickstart`, la création des thèmes (`blueprint`, `magazine`, `polaroid`, `retro`, `ibm`, `dos`, et plusieurs autres), l'intégration HAL avec tri par date/type, et la rédaction de ce README.
+Ce projet a été développé avec l'assistance de [Claude](https://claude.ai) (Anthropic), qui est intervenu sur : l'implémentation de la commande `--quickstart`, la création des thèmes (`blueprint`, `magazine`, `polaroid`, `retro`, `ibm`, `dos`, et plusieurs autres), l'intégration HAL avec tri par date/type, le mode dual-thème avec bouton de bascule, et la rédaction de ce README.
 
 ---
 

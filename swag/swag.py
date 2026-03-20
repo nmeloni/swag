@@ -5,7 +5,7 @@ Script principal du programme SW@G
 
 from src import static_site_generator
 from pathlib import Path
-import getopt, sys, os, configparser
+import getopt, sys, os, configparser, copy
 
 
 def usage():
@@ -34,6 +34,7 @@ soustitre: Mon poste, Mon université
 auteur: Mon Nom
 favicon: favicon.ico
 theme: default
+theme_alt:
 default_highlightcss: vs.css
 hal_id:
 
@@ -349,6 +350,48 @@ def serve_site(port=8000):
         sys.exit(1)
 
 
+def _make_config_copy(configini, overrides):
+    """Crée une copie d'un ConfigParser avec des valeurs surchargées."""
+    cfg = configparser.ConfigParser()
+    for section in configini.sections():
+        cfg.add_section(section)
+        for key, value in configini.items(section):
+            cfg.set(section, key, value)
+    for section, pairs in overrides.items():
+        if not cfg.has_section(section):
+            cfg.add_section(section)
+        for key, value in pairs.items():
+            cfg.set(section, key, value)
+    return cfg
+
+
+def _generate_switcher_index(output_base, theme_main, theme_alt):
+    """Génère output/index.html qui redirige selon la préférence stockée."""
+    html = f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Chargement...</title>
+<script>
+var pref = localStorage.getItem('swag_theme') || 'v1';
+window.location.replace('/' + pref + '/index.html');
+</script>
+<style>
+body {{ font-family: sans-serif; text-align: center; padding: 3rem; color: #555; }}
+a {{ margin: 0 1rem; color: inherit; }}
+</style>
+</head>
+<body>
+<p>Chargement...</p>
+<p><a href="/v1/index.html">Thème {theme_main}</a> | <a href="/v2/index.html">Thème {theme_alt}</a></p>
+</body>
+</html>"""
+    index_path = Path(output_base) / 'index.html'
+    index_path.parent.mkdir(parents=True, exist_ok=True)
+    index_path.write_text(html, encoding='utf-8')
+    print(f'✓ Généré  : index.html (redirecteur dual-thème)')
+
+
 def build():
     if not Path('config.ini').exists():
         print("config.ini introuvable. Lancez d'abord : swag --init")
@@ -361,8 +404,38 @@ def build():
         print(err)
         sys.exit(2)
 
-    swag = static_site_generator.StaticSiteGenerator(configini)
-    swag.build()
+    theme_alt = configini.get('GENERAL', 'theme_alt', fallback='').strip()
+
+    if not theme_alt:
+        swag = static_site_generator.StaticSiteGenerator(configini)
+        swag.build()
+        return
+
+    theme_main = configini.get('GENERAL', 'theme', fallback='default')
+    output_base = Path(configini.get('PATHS', 'output', fallback='output'))
+    data_output = output_base / 'data'
+
+    print(f'\n=== Build dual-thème : {theme_main} (v1) + {theme_alt} (v2) ===')
+
+    # Build v1 (thème principal)
+    cfg1 = _make_config_copy(configini, {'PATHS': {'output': str(output_base / 'v1')}})
+    swag1 = static_site_generator.StaticSiteGenerator(
+        cfg1, base_path='/v1', data_output_dir=data_output, alt_base_path='/v2'
+    )
+    swag1.build()
+
+    # Build v2 (thème alternatif) — données déjà copiées
+    cfg2 = _make_config_copy(configini, {
+        'GENERAL': {'theme': theme_alt},
+        'PATHS': {'output': str(output_base / 'v2')},
+    })
+    swag2 = static_site_generator.StaticSiteGenerator(
+        cfg2, base_path='/v2', data_output_dir=data_output, alt_base_path='/v1', skip_data=True
+    )
+    swag2.build()
+
+    _generate_switcher_index(output_base, theme_main, theme_alt)
+    print(f'\n=== Terminé. Site dans {output_base}/ ===')
 
 
 def main():
